@@ -1,0 +1,203 @@
+/* =============================================================================
+   12. 영상 (팬채널 · 추천영상 · 다시보기 · 유튜브)
+   ============================================================================= */
+@layer pages {
+    /* 채널 선택 바의 채널 아바타(멤버 줄의 종족 뱃지 자리) */
+    .video-bar-avatar,
+    .video-card-avatar {
+        display: inline-grid;
+        flex: none;
+        place-items: center;
+        overflow: hidden;
+        object-fit: cover;
+        border-radius: 50%;
+        background: var(--color-placeholder-bg);
+        font-weight: 700;
+        color: var(--color-text-main);
+    }
+    .video-bar-avatar {
+        width: 20px;
+        height: 20px;
+        font-size: var(--fs-micro);
+    }
+    .video-card-avatar {
+        width: 34px;
+        height: 34px;
+        margin-top: 2px;
+        font-size: var(--fs-small);
+    }
+
+    .video-grid {
+        display: grid;
+        /* 넓으면 3칸, 태블릿은 2칸, 휴대폰은 1칸 */
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, max(250px, 30%)), 1fr));
+        gap: var(--space-9) var(--space-block-gap);
+    }
+    /* 이번 달 인기 3개. 가로 간격은 아래 최신 영상과 같다 */
+    .video-top-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-9) var(--space-block-gap);
+    }
+    .video-card {
+        min-width: 0;
+    }
+    .video-thumb {
+        position: relative;
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        background: var(--color-card);
+        border-radius: var(--radius-lg);
+    }
+    .video-thumb img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* hqdefault(4:3)의 위아래 검은 띠를 잘라낸다 */
+        transition: transform 0.25s;
+    }
+    /* 썸네일·제목 어느 쪽에 올려도 카드 전체가 반응한다 */
+    .video-card:has(.video-thumb:hover, .video-card-title:hover) .video-thumb img {
+        transform: scale(1.04);
+    }
+    .video-card:has(.video-card-title:hover) .video-play {
+        opacity: 1;
+    }
+    .video-badge {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        padding: 2px var(--space-2);
+        background: var(--color-scrim);
+        border-radius: var(--radius-sm);
+        font-size: var(--fs-micro);
+        font-weight: 700;
+        color: #fff;
+    }
+    .video-card-body {
+        display: flex;
+        gap: var(--space-4);
+        padding-top: var(--space-4);
+    }
+    .video-card-text {
+        flex: 1;
+        min-width: 0;
+    }
+    .video-card-title {
+        display: -webkit-box;
+        width: 100%;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        background: none;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        text-align: left;
+        font-size: var(--fs-card-title);
+        font-weight: 700;
+        line-height: 1.4;
+        color: var(--color-text-main);
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+    }
+    .video-card-meta {
+        margin-top: 3px;
+        font-size: var(--fs-meta);
+        color: var(--color-text-sub);
+    }
+
+    .video-card-note {
+        margin: var(--space-3) 0 0;
+        padding: var(--space-3) var(--space-4);
+        background: var(--color-card);
+        border-radius: var(--radius-md);
+        font-size: var(--fs-small);
+        line-height: 1.55;
+        color: var(--color-text-main);
+        white-space: pre-wrap;
+        word-break: keep-all;
+    }
+
+    .video-shorts-shelf {
+        display: flex;
+        gap: var(--space-card-gap);
+        scroll-behavior: smooth;
+    }
+
+    .video-short {
+        display: flex;
+        flex: 1 0 172px;
+        max-width: 220px;
+        flex-direction: column;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: left;
+    }
+    .video-short-thumb {
+        display: block;
+        width: 100%;
+        aspect-ratio: 9 / 16;
+        overflow: hidden;
+        background: var(--color-card);
+        border-radius: var(--radius-lg);
+    }
+    .video-short-thumb img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.25s;
+    }
+    .video-short:hover .video-short-thumb img {
+        transform: scale(1.04);
+    }
+    .video-short-title {
+        display: -webkit-box;
+        margin-top: var(--space-3);
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        font-size: var(--fs-list-name);
+        font-weight: 700;
+        line-height: 1.4;
+        color: var(--color-text-main);
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        /* 선반(.tab-scroll)의 nowrap을 물려받지 않고 두 줄까지 줄바꿈한다 */
+        white-space: normal;
+    }
+    .video-short-meta {
+        margin-top: 2px;
+        font-size: var(--fs-meta);
+        color: var(--color-text-sub);
+    }
+
+    .video-empty {
+        grid-column: 1 / -1;
+    }
+    .video-more-wrap {
+        margin-top: var(--space-block-gap);
+    }
+    /* 불러오는 동안: 초점을 지키려고 disabled 대신 aria-disabled를 건다. 모양은 disabled 때와 같게(손가락 표시 없음) */
+    .video-more-wrap .news-load-more[aria-disabled='true'] {
+        cursor: default;
+    }
+
+    @media (max-width: 767.98px) {
+        /* 홈은 두 칸이라 좁다. 채널 이름이 글로 있어 사진은 뺀다 */
+        .home-video-grid .video-card-avatar {
+            display: none;
+        }
+        .video-top-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .video-short {
+            flex: 0 0 42%;
+        }
+    }
+}

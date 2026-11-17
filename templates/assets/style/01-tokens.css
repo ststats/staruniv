@@ -1,0 +1,158 @@
+/* 스타대학 style.css: 빌드가 style/NN-*.css를 번호 순으로 합친다.
+   다크 모드는 html[data-theme="dark"]가 토큰을 바꾸고, 토큰으로 안 되는 곳만 부품 옆에 다크 규칙을 둔다. */
+
+/* =============================================================================
+   1. 디자인 토큰 (라이트 / 다크)
+   ============================================================================= */
+:root {
+    /* 바탕 · 카드 · 선. --color-bg-subtle은 카드 위에 한 단 올린 면(버튼·칩·입력칸) */
+    --color-bg: #f2f5fa;
+    --color-side: #ffffff;
+    --color-card: #ffffff;
+    --color-row-hover: #eef3fa;
+    --color-bg-subtle: #e7edf6;
+    --color-subtle-hover: #d8e1ee;
+    --color-border: #dbe3ee;
+    --color-border-strong: #bfcbdb;
+    --color-placeholder-bg: #d0dbea;
+    --calendar-outside-bg: #f7f9fc;
+    --calendar-outside-text: #9aa5b5;
+
+    /* 글자색 */
+    --color-text-main: #10192b;
+    --color-text-body: #2d384b;
+    --color-text-sub: #556176;
+    --color-text-faint: #5f6b7f; /* 흰 바탕 4.5:1 이상 */
+    --color-icon-faint: #bfcbdb;
+    --icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f8ca1' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E"); /* 밝은·어두운 바탕 모두에서 보이는 회색 */
+
+    /* 강조색: 면(--color-accent + --color-on-accent)은 두 테마가 같고 글자는 바탕에 맞춘다 */
+    --color-accent: #1f6dfb;
+    --color-on-accent: #ffffff;
+    --color-accent-text: #0b55e0;
+    --color-button: #10192b;
+    --color-on-button: #ffffff;
+    --color-bar: #7f8ca1; /* 1위가 아닌 순위 막대 */
+
+    /* 상태 · 종족 · 형식 */
+    --color-live: #d92d2d;
+    --color-danger: #c4262e; /* 오류·삭제·휴일 */
+    --color-lose: #e5484d; /* 패배 면. 승리는 강조색 */
+    --color-lose-text: #c4262e;
+    --color-warn: #955000;
+    --color-ok: #1d7a43;
+    --color-race-t: #1560b3;
+    --color-race-z: #7a2fb0;
+    --color-race-p: #955000;
+
+    /* 사진 위 글자·막 */
+    --color-photo-bg: #0f131b;
+    --color-scrim: rgba(10, 16, 28, 0.72);
+    --photo-shade: linear-gradient(to top, rgba(10, 16, 28, 0.94), rgba(10, 16, 28, 0) 62%);
+
+    /* 모서리 */
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --radius-pill: 99px;
+
+    /* 글자 크기. 같은 역할이면 같은 토큰을 쓴다(새 부품에서 px를 새로 고르지 않는다) */
+    --fs-page: 28px; /* 페이지 제목 */
+    --fs-figure: 38px; /* 큰 숫자·이름 */
+    --fs-hero: 24px;
+    --fs-title: 20px; /* 큰 카드의 이름 */
+    --fs-section: 17px; /* 구역 제목 */
+    --fs-heading: 15px;
+    --fs-card-title: 14px; /* 카드 격자의 이름 */
+    --fs-body: 14px;
+    --fs-list-name: 14px; /* 촘촘한 목록 안의 이름 */
+    --fs-small: 13px;
+    --fs-meta: 12px;
+    --fs-badge: 12px;
+    --fs-micro: 11px;
+
+    /* 간격 단계: padding·margin·gap은 여기서 고른다(1~3px 광학 보정과 음수만 숫자). 역할이 분명한 곳은 아래 역할 토큰. */
+    --space-1: 4px;
+    --space-2: 6px;
+    --space-3: 8px;
+    --space-4: 10px;
+    --space-5: 12px;
+    --space-6: 14px;
+    --space-7: 16px;
+    --space-8: 20px;
+    --space-9: 24px;
+    --space-10: 32px;
+    --space-11: 48px;
+
+    /* 간격 역할 */
+    --space-page-x: clamp(16px, 2.6vw, 36px);
+    --space-block-gap: var(--space-8);
+    --space-title-gap: var(--space-4);
+    --space-section-gap: var(--space-10);
+    --space-content-gap: var(--space-7);
+    --space-card-gap: var(--space-6);
+    --space-compact-gap: var(--space-5);
+    --space-inline-gap: var(--space-3);
+    --space-label-gap: var(--space-2);
+
+    /* 크기 */
+    --side-w: 220px;
+    --nav-h: 0px; /* 화면 위에 붙어 있는 줄의 높이. 폰만 상단바가 있다 */
+    --sticky-top: var(--nav-h);
+    --control-h: 44px;
+    --scroll-thumb: var(--color-border-strong);
+}
+
+html[data-theme='dark'] {
+    color-scheme: dark;
+    --color-bg: #0f131b;
+    --color-side: #151b26;
+    --color-card: #1a212d;
+    --color-row-hover: #212a38;
+    --color-bg-subtle: #263041;
+    --color-subtle-hover: #313d51;
+    --color-border: #2a3445;
+    --color-border-strong: #44516a;
+    --color-placeholder-bg: #3c4d6b;
+    --calendar-outside-bg: #131822;
+    --calendar-outside-text: #69768a;
+
+    --color-text-main: #eff3f9;
+    --color-text-body: #cdd6e3;
+    --color-text-sub: #a3afc1;
+    --color-text-faint: #919db0;
+    --color-icon-faint: #44516a;
+
+    --color-accent-text: #7aaeff;
+    --color-button: #ffffff;
+    --color-on-button: #111827;
+    --color-bar: #bccadf;
+
+    --color-danger: #ff8a8f;
+    --color-lose-text: #ff8a8f;
+    --color-warn: #ffc46b;
+    --color-ok: #7fd6a0;
+    --color-race-t: #7ab8ff;
+    --color-race-z: #cda4ff;
+    --color-race-p: #ffc46b;
+}
+
+@media (max-width: 767.98px) {
+    :root {
+        --nav-h: 60px;
+        --fs-page: 21px;
+        --fs-figure: 26px;
+        --fs-hero: 20px;
+        --fs-title: 16px;
+        --fs-section: 15px;
+        --fs-heading: 14px;
+        --fs-card-title: 13px;
+        --fs-body: 13px;
+        --fs-list-name: 13px;
+        --fs-small: 12px;
+        --control-h: 40px;
+        --space-section-gap: 28px;
+    }
+}

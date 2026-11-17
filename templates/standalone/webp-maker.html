@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>움짤변환기</title>
+<meta name="description" content="영상·움짤·사진에 글자와 테두리를 얹어 GIF나 WebP로 만듭니다. 파일은 서버로 보내지 않고 브라우저 안에서만 처리합니다">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="스타대학">
+<meta property="og:title" content="움짤변환기">
+<meta property="og:description" content="영상·움짤·사진에 글자와 테두리를 얹어 GIF나 WebP로 만듭니다">
+<meta property="og:url" content="https://staruniv.vercel.app/webp-maker.html">
+<meta property="og:image" content="https://staruniv.vercel.app/images/share/webp-maker.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- 사이트 도구 페이지가 iframe으로 띄우는 단독 페이지다(동작은 webp-maker.js). 원본 파일은 브라우저 안에서만 처리한다.
+          Google Fonts·눈누 글꼴은 영상 위 텍스트용이라 글꼴 칸이 보이거나 글자를 적을 때 받는다(#webFonts, 목록만 200KB다.
+          vercel.json CSP가 두 주소를 허용한다). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link id="webFonts" data-href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=Cute+Font&family=Do+Hyeon&family=Dongle:wght@700&family=Gaegu:wght@700&family=Gamja+Flower&family=Hi+Melody&family=Jua&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700;900&family=Yeon+Sung&display=swap">
+<script src="gifenc.js"></script>
+<script src="webp-maker.js"></script>
+<style>
+  @font-face { font-family: 'Cafe24Ssurround'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff') format('woff'); }
+  @font-face { font-family: 'Maplestory'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFBold.woff') format('woff'); }
+  @font-face { font-family: 'TmonMonsori'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_two@1.0/TmonMonsori.woff') format('woff'); }
+  @font-face { font-family: 'SBAggro'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2108@1.1/SBAggroB.woff') format('woff'); }
+  @font-face { font-family: 'GmarketSans'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff'); }
+  @font-face { font-family: 'ONE-Mobile-POP'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/ONE-Mobile-POP.woff') format('woff'); }
+  @font-face { font-family: 'GangwonEduPower'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEduPowerExtraBoldA.woff') format('woff'); }
+  @font-face { font-family: 'NexonLv2Gothic'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/NEXON%20Lv2%20Gothic%20Bold.woff') format('woff'); }
+  @font-face { font-family: 'DungGeunMo'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff'); }
+
+  /* ===== 사이트 디자인 토큰 (style/01-tokens.css 중 이 화면이 쓰는 것) ===== */
+  :root {
+    color-scheme: light;
+    --color-bg: #f2f5fa; --color-card: #ffffff; --color-row-hover: #eef3fa; --color-bg-subtle: #e7edf6; --color-subtle-hover: #d8e1ee;
+    --color-border: #dbe3ee; --color-border-strong: #bfcbdb; --color-text-main: #10192b; --color-text-sub: #556176; --color-text-faint: #5f6b7f;
+    --color-accent: #1f6dfb; --color-on-accent: #ffffff; --color-accent-text: #0b55e0; --color-button: #10192b; --color-on-button: #ffffff;
+    --color-danger: #c4262e; --color-warn: #955000; --color-scrim: rgba(10, 16, 28, 0.72); --radius-xs: 6px; --radius-sm: 10px; --radius-md: 14px;
+    --radius-lg: 18px; --radius-xl: 24px; --radius-pill: 99px; --fs-section: 17px; --fs-heading: 15px; --fs-card-title: 14px; --fs-body: 14px;
+    --fs-small: 13px; --fs-meta: 12px; --fs-micro: 11px; --space-1: 4px; --space-2: 6px; --space-3: 8px; --space-4: 10px; --space-5: 12px;
+    --space-6: 14px; --space-7: 16px; --space-8: 20px; --space-9: 24px; --space-10: 32px; --space-block-gap: var(--space-8);
+    --space-title-gap: var(--space-4); --space-inline-gap: var(--space-3); --space-label-gap: var(--space-2); --control-h: 44px;
+    --checker-a: #dfe6f0; --checker-b: #f5f8fc; --pop-shadow: 0 12px 28px rgba(10, 16, 28, 0.18);
+    --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6l4.5-5' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --color-bg: #0f131b; --color-card: #1a212d; --color-row-hover: #212a38; --color-bg-subtle: #263041; --color-subtle-hover: #313d51;
+    --color-border: #2a3445; --color-border-strong: #44516a; --color-text-main: #eff3f9; --color-text-sub: #a3afc1; --color-text-faint: #919db0;
+    --color-accent-text: #7aaeff; --color-button: #ffffff; --color-on-button: #111827; --color-danger: #ff8a8f; --color-warn: #ffc46b;
+    --checker-a: #202938; --checker-b: #151b26; --pop-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+  }
+
+  /* ===== 기본 ===== */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--color-bg); color: var(--color-text-main);
+    font-family: 'IBM Plex Sans KR', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: var(--fs-body); }
+  :focus-visible { outline: none; }
+  .hidden { display: none !important; }
+  /* 사진(한 장짜리)은 재생·구간·시간 설정이 없다. 짝이 빠진 칸은 한 줄을 다 쓴다. */
+  .is-still .anim-only { display: none !important; }
+  .is-anim-image .video-only { display: none !important; }
+  .is-still .grid2 > :has(+ .anim-only) { grid-column: 1 / -1; }
+  [data-panel]:not(.is-open) { display: none; }
+  input, textarea, button { font: inherit; color: var(--color-text-main); }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* ===== 배치 ===== */
+  /* iframe 안이라 바깥 여백·최대 폭은 사이트가 준다 */
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--space-block-gap); align-items: start; }
+  .stage, aside { display: flex; flex-direction: column; min-width: 0; }
+
+  /* 사이트 .section-title과 같은 모양 */
+  .section-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-inline-gap); min-height: var(--control-h); margin-bottom: var(--space-title-gap);
+    font-size: var(--fs-section); font-weight: 700; }
+  .section-title.has-actions > .text-action { margin-left: auto; }
+  .title-count { color: var(--color-text-sub); font-size: var(--fs-meta); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .section-spaced { margin-top: var(--space-10); }
+
+  /* ===== 공통 ===== */
+  .text-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-label-gap); min-height: 36px; padding: 0 var(--space-3);
+    border: 0; background: transparent; color: var(--color-text-sub); font-size: var(--fs-meta); font-weight: 700; line-height: 1; white-space: nowrap;
+    text-decoration: none; border-radius: var(--radius-sm); cursor: pointer; transition: color .15s, background-color .15s; }
+  .text-action:disabled { opacity: .4; cursor: not-allowed; }
+  .text-action svg { width: 12px; height: 12px; flex: none; }
+  .text-action.link { color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 3px; }
+  .slot { display: block; line-height: 20px; font-size: var(--fs-meta); font-weight: 600;
+    color: var(--color-text-sub); white-space: nowrap; }
+  .slot-sub { font-weight: 400; color: var(--color-text-faint); }
+  .row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .between { justify-content: space-between; }
+  .group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+  .info { font-size: var(--fs-meta); line-height: 1.6; color: var(--color-text-sub); }
+  .info:empty { display: none; }
+  .warn { color: var(--color-warn); }
+  .err { color: var(--color-danger); }
+  .times { font-size: var(--fs-small); color: var(--color-text-faint); }
+
+  /* 이름 칸(60px) + 내용: 색 칸 · 숫자 칸 · 버튼 묶음이 줄마다 같은 자리에 온다. .line은 내용 뒤에 붙는 칸(색 등)이 있으면 그만큼 칸이 는다. */
+  .line { display: grid; grid-auto-flow: column; grid-template-columns: 60px minmax(0, 1fr); align-items: center; gap: var(--space-4); }
+  .line3 { display: grid; grid-template-columns: 60px auto minmax(0, 1fr); align-items: center; gap: var(--space-4); }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); }
+
+  textarea { width: 100%; min-height: 64px; padding: var(--space-3) var(--space-5); border: 0; background: var(--color-bg-subtle);
+    border-radius: var(--radius-sm); font-size: var(--fs-body); line-height: 1.5; resize: vertical; outline: none; transition: background-color .15s; }
+  textarea::placeholder { color: var(--color-text-faint); }
+  textarea:focus, .stepper:focus-within { box-shadow: inset 0 0 0 2px var(--color-accent); }
+
+  /* 숫자 칸: − 값 단위 + (JS가 모든 숫자 입력을 이 상자로 감싼다) */
+  .stepper { display: inline-flex; flex: none; height: 40px; background: var(--color-bg-subtle); border-radius: var(--radius-sm); transition: background-color .15s; }
+  .stepper input { width: 52px; height: 40px; padding: 0 2px; border: 0; background: transparent; outline: none; text-align: center; font-size: var(--fs-body);
+    font-weight: 700; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
+  .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .stepper button { width: 36px; padding: 0; border: 0; background: transparent; color: var(--color-text-main); font-size: var(--fs-heading);
+    font-weight: 700; cursor: pointer; user-select: none; touch-action: manipulation; }
+  .stepper button:active { background: var(--color-button); color: var(--color-on-button); }
+  /* 숫자와 단위를 한 덩어리로 가운데에 */
+  .stepper .unit { flex: 1; align-self: center; font-size: var(--fs-meta); color: var(--color-text-faint); }
+  .stepper:has(.unit) input { flex: 1; text-align: right; padding-right: var(--space-1); }
+  .fill { min-width: 0; }
+  .fill > .stepper, .cropNums .stepper { display: flex; width: 100%; }
+  .fill > .stepper input, .cropNums .stepper input { flex: 1; width: auto; min-width: 0; }
+
+  .chip { flex: none; min-height: 40px; padding: 0 var(--space-4); border: 0; background: var(--color-bg-subtle); color: var(--color-text-sub);
+    font-size: var(--fs-meta); font-weight: 700; white-space: nowrap; border-radius: var(--radius-sm); cursor: pointer; transition: color .15s, background-color .15s; }
+
+  /* 체크 상자: 글자 옆 작은 것(.check)과 40px 색 칸 안의 큰 것(.box-check)이 같은 모양 */
+  .check { display: inline-flex; align-items: center; gap: var(--space-label-gap); min-height: 22px; font-size: var(--fs-small); font-weight: 600; color: var(--color-text-sub); cursor: pointer; }
+  .check input, .box-check { -webkit-appearance: none; appearance: none; flex: none; margin: 0; background: var(--color-border); border-radius: var(--radius-sm); cursor: pointer; }
+  .check input:checked, .box-check:checked { background: var(--color-accent) var(--check-mark) center / 80% no-repeat; }
+  .check input { width: 20px; height: 20px; border-radius: var(--radius-xs); }
+  .box-check { width: 22px; height: 22px; border-radius: var(--radius-xs); }
+  .swatch-box:has(.box-check) { cursor: pointer; }
+  .line3:has(.box-check:not(:checked)) .fill { opacity: .45; }
+  /* 여백 투명이면 여백 색은 쓰이지 않는다 · 투명색 '화면에서 찍기'를 켠 동안 */
+  #fitRow:has(#bgClear:checked) #bg { opacity: .35; }
+  .chip[aria-pressed="true"] { background: var(--color-button); color: var(--color-on-button); }
+  .canvasWrap.picking #preview { cursor: crosshair; }
+
+  /* 버튼 묶음(사이트 기간 선택과 같은 모양) */
+  .seg { display: inline-flex; flex-wrap: wrap; align-self: flex-start; gap: 2px; padding: 3px; background: var(--color-bg-subtle); border-radius: var(--radius-sm); }
+  .seg button { min-height: 34px; padding: 0 var(--space-5); border: 0; background: transparent; color: var(--color-text-sub); font-size: var(--fs-meta);
+    font-weight: 600; border-radius: var(--radius-sm); cursor: pointer; transition: color .15s, background-color .15s; }
+  .seg button.active { font-weight: 700; }
+  .seg.full { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-self: stretch; border-radius: var(--radius-sm); }
+  .seg.full button { min-height: 38px; padding: 0 var(--space-1); font-size: var(--fs-small); border-radius: var(--radius-sm); }
+
+  /* ===== 색 ===== */
+  /* 색 칸은 팔레트 점(.swatches .dot)과 같은 네모. 흰색이 흰 바탕에 묻히지 않게 옅은 안쪽 선을 둔다 */
+  input[type=color] { flex: none; width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+  input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type=color]::-webkit-color-swatch { border: 0; border-radius: var(--radius-xs); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
+  input[type=color]::-moz-color-swatch { border: 0; border-radius: var(--radius-xs); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
+  html[data-theme="dark"] input[type=color]::-webkit-color-swatch { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+  html[data-theme="dark"] input[type=color]::-moz-color-swatch { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+  .swatch-box { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--color-bg-subtle); border-radius: var(--radius-sm); }
+  .card-btn { display: flex; align-items: center; gap: var(--space-4); min-height: 40px; padding: 0 var(--space-5); border: 0; background: var(--color-bg-subtle);
+    color: var(--color-text-main); font-size: var(--fs-small); font-weight: 700; text-align: left; border-radius: var(--radius-sm); cursor: pointer; transition: background-color .15s; }
+  .card-btn svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .card-btn em { font-style: normal; }
+  /* 설정 카드 밖으로 넘칠 수 있어 body에 붙이고 위치는 JS가 정한다. */
+  .swatches { position: fixed; z-index: 30; display: grid; grid-template-columns: repeat(7, 24px); gap: var(--space-2); padding: var(--space-5);
+    background: var(--color-card); filter: drop-shadow(var(--pop-shadow)); border-radius: var(--radius-md); }
+  .swatches:not(.is-open) { display: none; }
+  .swatches .dot { position: relative; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-xs); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); cursor: pointer; }
+  html[data-theme="dark"] .swatches .dot { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+  /* 반전이라 어느 색 위에서도 보인다 */
+  .swatches .dot.active::after { content: ""; position: absolute; inset: 8px; background: #fff; mix-blend-mode: difference; }
+  .swatches .custom { grid-column: 1 / -1; justify-content: flex-start; }
+
+  /* ===== 미리보기 ===== */
+  #drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); min-height: 300px; padding: var(--space-9);
+    border: 2px dashed var(--color-border-strong); border-radius: var(--radius-xl); background: var(--color-card); text-align: center; cursor: pointer; transition: background-color .15s, border-color .15s; }
+  #drop .icon { width: 40px; height: 40px; margin-bottom: var(--space-4); color: var(--color-text-sub); }
+  #drop .drop-title { font-size: var(--fs-card-title); font-weight: 700; color: var(--color-text-main); }
+  #drop .drop-sub { text-wrap: balance; word-break: keep-all; font-size: var(--fs-small); color: var(--color-text-sub); }
+  #drop .drop-btn { margin-top: var(--space-7); display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-h); padding: 0 var(--space-8); border-radius: var(--radius-pill);
+    background: var(--color-button); color: var(--color-on-button); font-size: var(--fs-small); font-weight: 700; }
+  #drop.over { border-color: var(--color-accent); background: var(--color-row-hover); }
+
+  .viewer { overflow: hidden; margin-bottom: var(--space-5); background: var(--color-card); border-radius: var(--radius-lg); }
+  .checker { background: repeating-conic-gradient(var(--checker-a) 0 25%, var(--checker-b) 0 50%) 0 0 / 16px 16px; }
+  /* 위 여백은 안내 칩 자리 */
+  .canvasWrap { position: relative; display: flex; align-items: center; justify-content: center; min-height: 300px; padding: var(--space-10) var(--space-9); overflow: hidden; }
+  #preview { display: block; max-width: 100%; max-height: 58vh; cursor: move; touch-action: none; box-shadow: 0 6px 18px rgba(10, 16, 28, .18); }
+  .hint-chip { position: absolute; left: var(--space-1); top: var(--space-1); max-width: calc(100% - 2 * var(--space-1)); padding: var(--space-1) var(--space-3); background: var(--color-scrim);
+    color: #fff; font-size: var(--fs-meta); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: var(--radius-sm); pointer-events: none; }
+  .hint-chip:empty { display: none; }
+
+  /* 구간 카드: 장면 띠 + 손잡이 + 텍스트마다 보이는 시간.
+     양 끝 손잡이가 띠 바깥에 붙으므로 띠와 텍스트 시간 줄을 그 폭(--trim-w)만큼 안쪽으로 둬 같은 시간축에 맞춘다 */
+  .timeline-card { --trim-w: 16px; display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-7); background: var(--color-card); border-radius: var(--radius-lg); }
+  .tl-head { display: flex; align-items: center; gap: var(--space-5); }
+  #play { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--color-button); color: var(--color-on-button); font-size: var(--fs-card-title); cursor: pointer; }
+  .tl-time { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .tl-now { font-size: var(--fs-body); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tl-range { margin-left: auto; flex: none; color: var(--color-text-sub); font-size: var(--fs-small); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .strip { position: relative; height: 56px; margin: var(--space-1) var(--trim-w); background: var(--color-bg-subtle); cursor: pointer; touch-action: none; user-select: none; }
+  #thumbs { display: block; width: 100%; height: 100%; }
+  .strip .dim { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--color-card) 78%, transparent); pointer-events: none; }
+  #dimL { left: 0; }
+  #dimR { right: 0; }
+  .strip .sel { position: absolute; top: -3px; bottom: -3px; border: 3px solid var(--color-accent); pointer-events: none; }
+  .playhead { position: absolute; top: -8px; bottom: -8px; width: 2px; margin-left: -1px; background: var(--color-danger); pointer-events: none; }
+  .trim-h { position: absolute; z-index: 2; top: -3px; bottom: -3px; width: var(--trim-w); padding: 0; border: 0; background: var(--color-accent); cursor: ew-resize; touch-action: none; }
+  .trim-h::after { content: ""; position: absolute; left: calc(50% - 1px); top: 19px; bottom: 19px; width: 2px; background: var(--color-on-accent); }
+  #trimStart { margin-left: calc(-1 * var(--trim-w)); }
+  .layer-rows { display: flex; flex-direction: column; gap: var(--space-2); margin: 0 var(--trim-w); }
+  /* 줄 전체가 시간축이고, 막대(이름)가 그 텍스트가 보이는 구간이다 */
+  .layer-row { position: relative; display: block; height: 28px; overflow: hidden; border-radius: var(--radius-xs); padding: 0; border: 0; background: var(--color-bg-subtle); cursor: pointer; }
+  .layer-row .bar { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 var(--space-3); overflow: hidden; background: var(--color-border-strong);
+    color: var(--color-text-main); font-size: var(--fs-meta); font-weight: 700; white-space: nowrap; }
+  .layer-row .bar.always { left: 0; right: 0; border: 1.5px dashed var(--color-border-strong); color: var(--color-text-sub); background: var(--color-card); }
+
+  /* ===== 설정 카드: 탭과 내용이 한 장에 ===== */
+  .settings-card { overflow: hidden; margin-bottom: var(--space-5); background: var(--color-card); border-radius: var(--radius-lg); }
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--color-border); }
+  .tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); min-height: 56px; border: 0; background: none;
+    color: var(--color-text-faint); font-size: var(--fs-small); font-weight: 600; cursor: pointer; transition: color .15s; }
+  .tabs button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tabs button.active { color: var(--color-text-main); font-weight: 700; box-shadow: inset 0 -3px 0 var(--color-accent); }
+  .panel-body { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-6) var(--space-7) var(--space-7); }
+
+  /* 모양 타일 (출력 크기 · 테두리) */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+  .tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tiles button { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-4) var(--space-1); border: 0; background: var(--color-bg-subtle);
+    color: var(--color-text-main); border-radius: var(--radius-md); cursor: pointer; transition: background-color .15s; }
+  .tiles b { font-size: var(--fs-small); }
+  .tiles small { font-size: var(--fs-micro); color: var(--color-text-sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tiles .shape { display: flex; align-items: center; justify-content: center; height: 26px; margin-bottom: 2px; }
+  .tiles .shape::before { content: ""; box-sizing: border-box; border: 2px solid currentColor; opacity: .75; }
+  .tiles .wide::before { width: 32px; height: 18px; }
+  .tiles .sq-s::before { width: 18px; height: 18px; }
+  .tiles .sq::before { width: 25px; height: 25px; }
+  .tiles .free::before { width: 26px; height: 20px; border-style: dashed; }
+  .tiles .combo2::before { width: 30px; height: 15px; background: linear-gradient(90deg, transparent calc(50% - 1px), currentColor 0 calc(50% + 1px), transparent 0); }
+  .tiles .combo3::before { width: 36px; height: 12px;
+    background: linear-gradient(90deg, transparent calc(33.3% - 1px), currentColor 0 calc(33.3% + 1px), transparent 0 calc(66.7% - 1px), currentColor 0 calc(66.7% + 1px), transparent 0); }
+  /* 테두리 미리보기: 사진 면에 글자색(currentColor) 테두리. 이중은 틈을 두고 바깥에 한 줄 더 */
+  .frame-pv { display: block; width: 32px; height: 22px; margin: 2px 0 var(--space-1); background: var(--color-text-faint); }
+  .frame-pv.single, .frame-pv.double { box-shadow: 0 0 0 2px currentColor; }
+  .frame-pv.double { outline: 2px solid currentColor; outline-offset: 4px; }
+
+  /* 자르기 카드(미리보기 바로 아래) */
+  .crop-group { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-5); padding: var(--space-6) var(--space-7); background: var(--color-card); border-radius: var(--radius-lg); }
+  .crop-btn { min-height: 40px; padding: 0 var(--space-7); border: 0; background: var(--color-button); color: var(--color-on-button); font-size: var(--fs-small); font-weight: 700;
+    border-radius: var(--radius-sm); cursor: pointer; }
+  .crop-opt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+  .cropNums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); }
+
+  /* 텍스트 카드: 각 텍스트의 모양을 '가'로 보여 준다. 고른 카드는 면 색으로 표시한다. */
+  .layer-cards { display: flex; gap: var(--space-2); }
+  .layer-card { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: var(--space-3); min-height: 48px; padding: var(--space-2) var(--space-4); border: 0;
+    background: var(--color-bg-subtle); color: var(--color-text-main); text-align: left; border-radius: var(--radius-md); cursor: pointer; transition: background-color .15s; }
+  .layer-card .glyph { flex: none; font-size: 20px; line-height: 1; paint-order: stroke fill; }
+  .layer-card .meta { display: flex; flex-direction: column; min-width: 0; }
+  .layer-card .meta b { font-size: var(--fs-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .layer-card .meta small { font-size: var(--fs-micro); color: var(--color-text-sub); }
+  .icon-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 48px; padding: 0; border: 0;
+    background: var(--color-bg-subtle); color: var(--color-text-sub); border-radius: var(--radius-md); cursor: pointer; transition: color .15s, background-color .15s; }
+  .icon-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .sel-line { min-height: 20px; margin-top: -6px; }
+
+  /* 글꼴: 이름을 그 글꼴로 쓴다. 최근 글꼴 줄은 한 줄에 들어가는 만큼만 보이고 넘치는 건 다음 줄로 넘어가 가려진다. */
+  .font-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); height: 38px; overflow: hidden; }
+  .font-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+  .font-grid .slot { grid-column: 1 / -1; margin-top: var(--space-1); }
+  .font-chips button, .font-grid button { flex: none; min-height: 38px; padding: 0 var(--space-4); border: 0; background: var(--color-bg-subtle); color: var(--color-text-main);
+    font-size: var(--fs-small); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: var(--radius-sm); cursor: pointer; transition: background-color .15s; }
+
+  .more { padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+  .more summary { font-size: var(--fs-small); font-weight: 700; color: var(--color-text-sub); cursor: pointer; }
+  .more summary span { font-weight: 400; color: var(--color-text-faint); }
+  .more-body { display: flex; flex-direction: column; gap: var(--space-5); padding-top: var(--space-5); }
+
+  /* ===== 고른 것: 사이트 버튼 색 ===== */
+  .seg button.active, .tiles button.active, .layer-card.active, .font-chips button.active, .font-grid button.active, .layer-row.active .bar {
+    background: var(--color-button); color: var(--color-on-button); }
+  .tiles button.active small, .layer-card.active small { color: inherit; }
+
+  /* ===== 만들기 · 결과 ===== */
+  #convertCard { display: flex; flex-direction: column; gap: var(--space-3); }
+  body:not(.is-loaded) #convertCard { display: none; }
+  .convert-bar { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-6) var(--space-7); background: var(--color-card); border-radius: var(--radius-lg); }
+  .convert-sum { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; }
+  .convert-sum b { font-size: var(--fs-heading); }
+  .convert-sum span { font-size: var(--fs-meta); color: var(--color-text-sub); }
+  .primary { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--space-3); min-height: 46px; padding: 0 var(--space-8); border: 0;
+    background: var(--color-accent); color: var(--color-on-accent); font-size: var(--fs-card-title); font-weight: 700; border-radius: var(--radius-pill); cursor: pointer; transition: opacity .15s; }
+  .primary:disabled { opacity: .45; cursor: not-allowed; }
+  progress { width: 100%; height: 6px; appearance: none; -webkit-appearance: none; border: 0; border-radius: var(--radius-pill); overflow: hidden; background: var(--color-border); }
+  progress::-webkit-progress-bar { background: var(--color-border); }
+  progress::-webkit-progress-value { background: var(--color-accent); }
+  progress::-moz-progress-bar { background: var(--color-accent); }
+
+  .result-body { overflow: hidden; background: var(--color-card); border-radius: var(--radius-lg); }
+  .result-body .checker { padding: var(--space-7); }
+  #resultImg { display: block; max-width: 100%; margin: 0 auto; box-shadow: 0 6px 18px rgba(10, 16, 28, .18); }
+  .result-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--color-border); }
+  .dl { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-7); background: var(--color-button);
+    color: var(--color-on-button); font-size: var(--fs-meta); font-weight: 700; text-decoration: none; border-radius: var(--radius-pill); }
+  .dl svg { width: 12px; height: 12px; }
+  .dl.sub { background: var(--color-bg-subtle); color: var(--color-text-main); -webkit-tap-highlight-color: transparent; }
+  /* 조각 버튼은 누르거나 올리면 진한 버튼처럼(밝은 바탕에 흰 글자가 되어 사라지지 않게) */
+  .dl.sub:hover, .dl.sub:active, .dl.sub:focus-visible { background: var(--color-button); color: var(--color-on-button); opacity: 1; }
+  /* 콤보콘 조각: 틈 없이 나란히(올렸을 때 모습) */
+  #resultParts { display: flex; width: fit-content; max-width: 100%; margin: 0 auto; box-shadow: 0 6px 18px rgba(10, 16, 28, .18); }
+  #resultParts img { display: block; min-width: 0; flex: 1 1 0; max-width: 200px; }
+  #partLinks { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
+
+  /* ===== 기기별 ===== */
+  /* 터치 화면에선 누른 뒤에도 hover 색이 남아 고른 것처럼 보여서 마우스 기기에서만 쓴다.
+     연회색(--color-bg-subtle) 위 버튼은 사이트처럼 --color-subtle-hover로 */
+  @media (hover: hover) {
+    .text-action:hover:not(:disabled) { color: var(--color-text-main); background: color-mix(in srgb, var(--color-text-main) 7%, transparent); }
+    .text-action.danger:hover:not(:disabled) { color: var(--color-danger); }
+    .seg button:hover:not(.active), .chip:hover, .icon-btn:hover { background: var(--color-subtle-hover); color: var(--color-text-main); }
+    .tiles button:hover:not(.active), .layer-card:hover:not(.active), .card-btn:hover, .font-chips button:hover:not(.active), .font-grid button:hover:not(.active) {
+      background: var(--color-subtle-hover); }
+    .stepper button:hover { color: var(--color-text-main); }
+    .swatches .dot:hover { filter: brightness(1.25); transform: translateY(-1px); }
+    #drop:hover { background: var(--color-row-hover); }
+    #play:hover, .crop-btn:hover, .primary:hover:not(:disabled), .dl:hover { opacity: .88; }
+  }
+  @media (pointer: coarse) {
+    .timeline-card { --trim-w: 22px; }
+  }
+  /* 폰 폭에선 숫자 칸 + '현재 위치' 두 칸이 한 줄에 안 들어간다 */
+  @media (max-width: 767.98px) {
+    :root { --fs-section: 15px; --fs-heading: 14px; --fs-card-title: 13px; --fs-body: 13px; --fs-small: 12px; --fs-meta: 11px; --fs-micro: 10px; --control-h: 40px; }
+  }
+  @media (max-width: 520px) {
+    #timeGroup { grid-template-columns: 1fr; }
+    .cropNums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: minmax(0, 1fr); gap: var(--space-10); }
+    /* 설정 아래로 옮긴 결과(webp-maker.js placeResult)가 콤보콘 조각 폭(600px)만큼 화면을 넓히지 않게 */
+    #result { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="sr-only">움짤변환기</h1>
+  <section class="stage">
+    <div class="section-title has-actions">
+      <span class="section-title-label">미리보기</span>
+      <span class="title-count hidden" id="srcBadge"></span>
+      <button class="text-action" id="newFile"><span>다른 파일</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15m0 5v-5h5"/></svg></button>
+    </div>
+
+    <div id="drop">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="M3 9h18M7 5v4M12 5v4M17 5v4"/><path d="M10.5 12.5v4l3.5-2z" fill="currentColor"/></svg>
+      <div class="drop-title">아직 파일이 없습니다</div>
+      <div class="drop-sub">영상·움짤·사진을 끌어다 놓거나 눌러서 고르세요 · MP4, WebM, GIF, WebP, PNG, JPG 등</div>
+      <span class="drop-btn"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V7m-5 5 5-5 5 5M5 4h14"/></svg>파일 고르기</span>
+    </div>
+    <input type="file" id="file" accept="video/*,image/*" class="hidden">
+
+    <div id="editor" class="hidden">
+      <div class="viewer">
+        <div class="canvasWrap checker"><canvas id="preview"></canvas><span class="hint-chip" id="previewHint"></span></div>
+      </div>
+
+      <div class="crop-group">
+        <div class="row between">
+          <span class="slot">자르기</span>
+          <span class="row">
+            <button class="text-action" id="cropReset" disabled>자르기 해제</button>
+            <button class="crop-btn" id="cropToggle"></button>
+          </span>
+        </div>
+        <div class="crop-opt hidden" id="cropLockWrap">
+          <span class="slot">비율</span>
+          <select id="cropRatio" class="hidden" aria-hidden="true" tabindex="-1">
+            <option value="free" selected>자유</option>
+            <option value="1">1:1</option>
+            <option value="2">2:1</option>
+            <option value="3">3:1</option>
+            <option value="1.777778">16:9</option>
+            <option value="custom">직접</option>
+          </select>
+          <div class="seg" data-for="cropRatio" role="group" aria-label="자르기 비율">
+            <button data-v="free" title="박스를 자유롭게 끌거나 아래 숫자로 정해요">자유</button>
+            <button data-v="1">1:1</button>
+            <button data-v="2" title="콤보 2칸(400×200) 모양">2:1</button>
+            <button data-v="3" title="콤보 3칸(600×200) 모양">3:1</button>
+            <button data-v="1.777778">16:9</button>
+            <button data-v="custom" title="가로:세로 비율을 숫자로 정해요(예: 4:3)">직접</button>
+          </div>
+          <div class="row hidden" id="cropCustom" title="비워 두면 박스를 자유롭게 정해요">
+            <input type="number" id="cropRA" min="1" max="9999" placeholder="가로" aria-label="비율 가로"><span class="times">:</span>
+            <input type="number" id="cropRB" min="1" max="9999" placeholder="세로" aria-label="비율 세로">
+          </div>
+        </div>
+        <div class="cropNums hidden" id="cropNums">
+          <div class="group"><label class="slot" for="cropW">가로</label><input type="number" id="cropW" min="8"></div>
+          <div class="group"><label class="slot" for="cropH">세로</label><input type="number" id="cropH" min="8"></div>
+          <div class="group"><label class="slot" for="cropX">X 위치</label><input type="number" id="cropX" min="0"></div>
+          <div class="group"><label class="slot" for="cropY">Y 위치</label><input type="number" id="cropY" min="0"></div>
+        </div>
+      </div>
+
+      <!-- 구간 · 텍스트 시간: 장면 띠 위에서 손잡이를 끈다 -->
+      <div class="timeline-card anim-only">
+        <div class="tl-head">
+          <button id="play" aria-label="재생">▶</button>
+          <div class="tl-time">
+            <span class="tl-now" id="timeLabel"></span>
+            <span class="info">양 끝 손잡이를 끌어 쓸 구간을 고르세요</span>
+          </div>
+          <span class="tl-range" id="rangeLabel"></span>
+        </div>
+        <div class="strip" id="strip">
+          <canvas id="thumbs" aria-hidden="true"></canvas>
+          <span class="dim" id="dimL"></span>
+          <span class="dim" id="dimR"></span>
+          <span class="sel" id="trimSel"></span>
+          <span class="playhead" id="playhead"></span>
+          <button class="trim-h" id="trimStart" aria-label="구간 시작 (끌거나 좌우 화살표)"></button>
+          <button class="trim-h" id="trimEnd" aria-label="구간 끝 (끌거나 좌우 화살표)"></button>
+        </div>
+        <input type="hidden" id="start" value="0">
+        <input type="hidden" id="end" value="0">
+        <div class="layer-rows" id="layerRows"></div>
+      </div>
+    </div>
+
+    <div id="result" class="hidden">
+      <div class="section-title section-spaced">
+        <span class="section-title-label">결과</span>
+      </div>
+      <div class="result-body">
+        <div class="checker"><img id="resultImg" alt="변환 결과"><div id="resultParts" class="hidden"></div></div>
+        <div class="result-foot">
+          <span class="info" id="resultInfo"></span>
+          <div id="partLinks" class="hidden"></div>
+          <a class="dl" id="download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>다운로드</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="section-title"><span class="section-title-label">설정</span></div>
+    <div class="settings-card">
+    <div class="tabs" id="tabs" role="group" aria-label="설정 화면">
+      <button data-v="size" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/></svg>크기</button>
+      <button data-v="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>텍스트</button>
+      <button data-v="frame"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><rect x="7" y="7" width="10" height="10" rx="2"/></svg>테두리</button>
+      <button data-v="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>저장</button>
+    </div>
+
+    <div class="is-open" data-panel="size">
+      <div class="panel-body">
+        <select id="sizeMode" class="hidden" aria-hidden="true" tabindex="-1">
+          <option value="orig" selected>원본 크기</option>
+          <option value="200">200 × 200</option>
+          <option value="400">400 × 400</option>
+          <option value="combo2">콤보 2칸</option>
+          <option value="combo3">콤보 3칸</option>
+          <option value="custom">직접 입력</option>
+        </select>
+        <div class="tiles three" data-for="sizeMode" role="group" aria-label="출력 크기">
+          <button data-v="orig"><i class="shape wide"></i><b>원본</b><small id="origSize">그대로</small></button>
+          <button data-v="200"><i class="shape sq-s"></i><b>이모티콘</b><small>200×200</small></button>
+          <button data-v="400"><i class="shape sq"></i><b>정사각</b><small>400×400</small></button>
+          <button data-v="combo2" title="200×200 두 개로 나눠 저장해요. 나란히 올리면 한 그림이 돼요"><i class="shape combo2"></i><b>콤보 2칸</b><small>400×200</small></button>
+          <button data-v="combo3" title="200×200 세 개로 나눠 저장해요. 나란히 올리면 한 그림이 돼요"><i class="shape combo3"></i><b>콤보 3칸</b><small>600×200</small></button>
+          <button data-v="custom"><i class="shape free"></i><b>직접</b><small>가로×세로</small></button>
+        </div>
+        <div id="customSize" class="group hidden">
+          <span class="slot">가로 × 세로 (px)</span>
+          <div class="row">
+            <input type="number" id="cw" min="1" max="4096" value="200" aria-label="가로"> <span class="times">×</span>
+            <input type="number" id="ch" min="1" max="4096" value="200" aria-label="세로">
+          </div>
+          <label class="check"><input type="checkbox" id="lockAR"> 원본 비율 유지</label>
+        </div>
+        <div id="fitRow" class="line hidden">
+          <span class="slot">맞춤</span>
+          <select id="fit" class="hidden" aria-hidden="true" tabindex="-1">
+            <option value="cover">채우기</option>
+            <option value="contain">맞추기</option>
+            <option value="stretch">늘리기</option>
+          </select>
+          <div class="seg full" data-for="fit" role="group" aria-label="맞춤">
+            <button data-v="cover" title="넘치는 부분을 잘라내요">채우기</button>
+            <button data-v="contain" title="남는 곳을 여백 색으로 채워요">여백 넣기</button>
+            <button data-v="stretch">늘리기</button>
+          </div>
+          <input type="color" id="bg" value="#000000" title="여백 색" aria-label="여백 색">
+          <label class="check" title="여백을 색으로 채우지 않고 투명하게 저장해요"><input type="checkbox" id="bgClear"> 투명</label>
+        </div>
+        <div class="info" id="sizeInfo"></div>
+      </div>
+    </div>
+
+    <div id="textCard" data-panel="text">
+      <div class="panel-body">
+        <div class="layer-cards" id="layerTabs"></div>
+        <label class="group">
+          <span class="slot">내용</span>
+          <textarea id="text" placeholder="여기에 텍스트 입력 (줄바꿈 가능)"></textarea>
+        </label>
+        <div class="row between sel-line">
+          <span class="info" id="selInfo"></span>
+          <button class="text-action link hidden" id="selClear">고른 글자 원래 색으로</button>
+        </div>
+
+        <div class="group">
+          <div class="row between">
+            <span class="slot">글꼴</span>
+            <button class="text-action link" id="fontAll" aria-expanded="false"></button>
+          </div>
+          <select id="font" class="hidden" aria-hidden="true" tabindex="-1">
+            <optgroup label="콘·이모티콘 인기">
+              <option value="'Cafe24Ssurround', sans-serif" selected>카페24 써라운드</option>
+              <option value="'Maplestory', sans-serif">메이플스토리</option>
+              <option value="'TmonMonsori', sans-serif">티몬 몬소리</option>
+              <option value="'SBAggro', sans-serif">어그로체</option>
+              <option value="'ONE-Mobile-POP', sans-serif">원스토어 모바일 POP</option>
+              <option value="'Jua', sans-serif">배민 주아</option>
+              <option value="'Do Hyeon', sans-serif">배민 도현</option>
+              <option value="'Bagel Fat One', sans-serif">베이글 팻 원</option>
+              <option value="'GangwonEduPower', sans-serif">강원교육튼튼</option>
+            </optgroup>
+            <optgroup label="귀여운 손글씨">
+              <option value="'Gaegu', sans-serif">개구</option>
+              <option value="'Dongle', sans-serif">동글</option>
+              <option value="'Gamja Flower', sans-serif">감자꽃</option>
+              <option value="'Hi Melody', sans-serif">하이멜로디</option>
+              <option value="'Cute Font', sans-serif">귀여운체</option>
+              <option value="'Yeon Sung', sans-serif">연성</option>
+              <option value="'Nanum Pen Script', sans-serif">나눔펜</option>
+            </optgroup>
+            <optgroup label="깔끔·임팩트">
+              <option value="'GmarketSans', sans-serif">G마켓 산스</option>
+              <option value="'NexonLv2Gothic', sans-serif">넥슨 Lv2 고딕</option>
+              <option value="'Black Han Sans', sans-serif">검은고딕</option>
+              <option value="'Noto Sans KR', 'Malgun Gothic', sans-serif">노토 산스</option>
+              <option value="'DungGeunMo', monospace">둥근모꼴 (픽셀)</option>
+            </optgroup>
+          </select>
+          <div class="font-chips" id="fontChips" role="group" aria-label="최근 쓴 글꼴"></div>
+          <div class="font-grid hidden" id="fontGrid"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="group">
+            <label class="slot" for="fsize">글자 크기</label>
+            <div class="fill"><input type="number" id="fsize" min="1" value="30" data-unit="px"></div>
+          </div>
+          <div class="group">
+            <span class="slot">글자 색</span>
+            <label class="card-btn"><input type="color" id="color" value="#ffffff"><span id="colorLabel">기본 색</span></label>
+          </div>
+        </div>
+
+        <div class="group">
+          <span class="slot">외곽선</span>
+          <div class="seg full" id="outlineMode" role="group" aria-label="외곽선">
+            <button data-v="none">없음</button>
+            <button data-v="single">외곽선</button>
+            <button data-v="double">이중 외곽선</button>
+          </div>
+          <div class="line3" id="strokeRow">
+            <label class="slot" id="strokeLabel" for="strokeColor"></label>
+            <span class="swatch-box"><input type="color" id="strokeColor" value="#000000"></span>
+            <div class="fill"><input type="number" id="strokeW" min="1" value="3" data-unit="px" aria-label="외곽선 두께"></div>
+          </div>
+          <div class="line3" id="outerRow">
+            <label class="slot" for="outerColor">바깥</label>
+            <span class="swatch-box"><input type="color" id="outerColor" value="#ffffff"></span>
+            <div class="fill"><input type="number" id="outerW" min="1" value="3" data-unit="px" aria-label="바깥 외곽선 두께"></div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="group">
+            <span class="slot">위치 <span class="slot-sub">· 화면에서 끌어도 돼요</span></span>
+            <div class="seg full" id="anchorMode" role="group" aria-label="위치">
+              <button data-v="top">위</button>
+              <button data-v="middle">가운데</button>
+              <button data-v="bottom">아래</button>
+            </div>
+          </div>
+          <div class="group anim-only">
+            <span class="slot">보일 시간</span>
+            <button class="card-btn" id="timeToggle" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>
+              <em id="timeSummary">항상</em>
+            </button>
+          </div>
+        </div>
+        <input type="checkbox" id="timeOn" class="hidden" tabindex="-1" aria-hidden="true">
+        <div id="timeGroup" class="grid2 anim-only hidden">
+          <div class="group">
+            <label class="slot" for="tFrom">나타남 (초)</label>
+            <div class="row"><input type="number" id="tFrom" min="0" step="0.1" value="0"><button class="chip" id="setFrom">현재 위치</button></div>
+          </div>
+          <div class="group">
+            <label class="slot" for="tTo">사라짐 (초)</label>
+            <div class="row"><input type="number" id="tTo" min="0" step="0.1" value="0"><button class="chip" id="setTo">현재 위치</button></div>
+          </div>
+        </div>
+
+        <details class="more">
+          <summary>세부 설정 <span>굵기 · 여백</span></summary>
+          <div class="more-body">
+            <div class="grid2">
+              <div class="group">
+                <span class="slot">굵기</span>
+                <select id="weight" class="hidden" aria-hidden="true" tabindex="-1">
+                  <option value="400" selected>보통</option>
+                  <option value="700">굵게</option>
+                  <option value="900">아주 굵게</option>
+                </select>
+                <div class="seg full" data-for="weight" role="group" aria-label="굵기">
+                  <button data-v="400">보통</button>
+                  <button data-v="700">굵게</button>
+                  <button data-v="900">아주</button>
+                </div>
+              </div>
+              <div class="group">
+                <label class="slot" for="margin">가장자리 여백</label>
+                <div class="fill"><input type="number" id="margin" min="0" value="3" data-unit="px"></div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div data-panel="frame">
+      <div class="panel-body">
+        <div class="tiles three" id="frameMode" role="group" aria-label="테두리 모양">
+          <button data-v="none" class="active"><i class="frame-pv"></i><b>없음</b></button>
+          <button data-v="single"><i class="frame-pv single"></i><b>테두리</b></button>
+          <button data-v="double"><i class="frame-pv double"></i><b>이중 테두리</b></button>
+        </div>
+        <div class="line3 hidden" id="frameRow">
+          <label class="slot" id="frameLabel" for="frameColor"></label>
+          <span class="swatch-box"><input type="color" id="frameColor" value="#ffffff"></span>
+          <div class="fill"><input type="number" id="frameW" min="1" max="200" value="2" data-unit="px" aria-label="테두리 두께"></div>
+        </div>
+        <div class="line3 hidden" id="frameOuterRow">
+          <label class="slot" for="frameOuterColor">바깥</label>
+          <span class="swatch-box"><input type="color" id="frameOuterColor" value="#000000"></span>
+          <div class="fill"><input type="number" id="frameOuterW" min="1" max="200" value="2" data-unit="px" aria-label="바깥 테두리 두께"></div>
+        </div>
+        <div class="line3">
+          <span class="slot">둥글게</span>
+          <label class="swatch-box"><input type="checkbox" id="radiusOn" class="box-check" aria-label="모서리 둥글게"></label>
+          <div class="fill"><input type="number" id="radius" min="1" value="10" data-unit="px" aria-label="모서리 둥글기"></div>
+        </div>
+        <div class="info">둥근 모서리 바깥은 투명하게 저장돼요</div>
+        <div class="line3">
+          <span class="slot">투명색</span>
+          <label class="swatch-box"><input type="checkbox" id="keyOn" class="box-check" aria-label="고른 색 투명하게"></label>
+          <div class="fill row">
+            <span class="swatch-box"><input type="color" id="keyColor" value="#00ff00" aria-label="투명하게 할 색"></span>
+            <button type="button" class="chip" id="keyPick" aria-pressed="false">화면에서 찍기</button>
+          </div>
+        </div>
+        <div class="line3">
+          <label class="slot" for="keyTol">범위</label>
+          <span></span>
+          <div class="fill"><input type="number" id="keyTol" min="0" max="100" value="20" data-unit="%" aria-label="투명하게 할 범위"></div>
+        </div>
+        <div class="line">
+          <span class="slot">지울 곳</span>
+          <select id="keyArea" class="hidden" aria-hidden="true" tabindex="-1">
+            <option value="outside" selected>배경만</option><option value="all">전체</option>
+          </select>
+          <div class="seg full" data-for="keyArea" role="group" aria-label="투명하게 지울 곳">
+            <button type="button" data-v="outside">배경만</button><button type="button" data-v="all">전체</button>
+          </div>
+        </div>
+        <div class="info">배경만은 그림 가장자리부터 이어진 곳만 지워서 안쪽의 같은 색은 남아요. 전체는 고른 색과 비슷한 곳을 모두 지워요. 범위가 클수록 더 넓게 지워져요</div>
+      </div>
+    </div>
+
+    <div data-panel="save">
+      <div class="panel-body">
+        <div class="line">
+          <span class="slot">형식</span>
+          <select id="format" class="hidden" aria-hidden="true" tabindex="-1">
+            <option value="gif" selected>GIF</option><option value="webp">WebP</option>
+          </select>
+          <div class="seg full" data-for="format" role="group" aria-label="저장 형식">
+            <button data-v="gif">GIF</button><button data-v="webp">WebP</button>
+          </div>
+        </div>
+        <div class="info" id="formatHint"></div>
+        <div class="line" id="qualityRow">
+          <label class="slot" for="quality">품질</label>
+          <div class="fill"><input type="number" id="quality" min="10" max="99" value="95"></div>
+        </div>
+        <label class="check" id="losslessRow"><input type="checkbox" id="lossless"> 무손실 (화질 손실 없음)</label>
+        <div class="info" id="qualityHint"></div>
+        <label class="check"><input type="checkbox" id="fineScale"> 깔끔하게 줄이기 (느림)</label>
+        <div class="info">크게 줄일 때 촘촘한 무늬(체크무늬·철망·화면)가 물결처럼 번지지 않고 조금 더 또렷해져요. 변환이 느려져요</div>
+        <label class="check"><input type="checkbox" id="sharp"> 선명하게</label>
+        <div class="info">작게 줄였을 때 흐릿해 보이면 윤곽을 또렷하게 해요(글자·테두리는 그대로). 파일이 조금 커져요</div>
+        <div class="line anim-only video-only">
+          <span class="slot">FPS</span>
+          <select id="fps" class="hidden" aria-hidden="true" tabindex="-1">
+            <option>10</option><option>15</option><option>24</option><option selected>30</option><option>60</option>
+          </select>
+          <div class="seg full" data-for="fps" role="group" aria-label="FPS">
+            <button data-v="10">10</button><button data-v="15">15</button><button data-v="24">24</button><button data-v="30">30</button><button data-v="60">60</button>
+          </div>
+        </div>
+        <div class="line anim-only">
+          <span class="slot">반복</span>
+          <select id="loop" class="hidden" aria-hidden="true" tabindex="-1">
+            <option value="0" selected>무한 반복</option>
+            <option value="1">1번 재생</option>
+            <option value="2">2번</option>
+            <option value="3">3번</option>
+          </select>
+          <div class="seg full" data-for="loop" role="group" aria-label="반복">
+            <button data-v="0">무한</button><button data-v="1">1번</button><button data-v="2">2번</button><button data-v="3">3번</button>
+          </div>
+        </div>
+        <div class="info" id="frameInfo"></div>
+      </div>
+    </div>
+    </div>
+
+    <div id="convertCard">
+      <div class="convert-bar">
+        <div class="convert-sum">
+          <b id="sumMain"></b>
+          <span id="sumSub"></span>
+        </div>
+        <button class="primary" id="convert" disabled><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span id="convertLabel">GIF 만들기</span></button>
+      </div>
+      <div id="progWrap" class="group hidden">
+        <progress id="prog" max="1" value="0"></progress>
+        <div class="row between">
+          <span class="info" id="progLabel"></span>
+          <button class="text-action danger" id="cancel">취소</button>
+        </div>
+      </div>
+      <div class="info err" id="error"></div>
+    </div>
+  </aside>
+</main>
+
+<video id="video" muted playsinline preload="auto" class="hidden"></video>
+
+</body>
+</html>

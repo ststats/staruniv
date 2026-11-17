@@ -1,0 +1,124 @@
+@layer components {
+    /* 선수 머리 카드(개인 전적 · 상대전적 · 분석) */
+    .player-summary {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-7) var(--space-8);
+        padding: var(--space-9);
+        border-radius: var(--radius-xl);
+        background: var(--color-card);
+    }
+    .player-summary-avatar {
+        flex: none;
+        width: 84px;
+        height: 84px;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        background: var(--color-bg-subtle);
+        font-size: var(--fs-hero);
+    }
+    .player-summary-avatar img,
+    .player-summary-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .player-summary-id {
+        flex: 1 1 200px;
+        min-width: 0;
+        text-align: left;
+    }
+    .player-summary-name {
+        margin: 0 0 var(--space-3);
+        line-height: 1.2;
+        font-size: var(--fs-hero);
+        font-weight: 700;
+    }
+    .player-summary-badges {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-3);
+    }
+    .player-summary-stats {
+        flex: none;
+        text-align: right;
+        white-space: nowrap;
+    }
+    .player-summary-total {
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+    }
+    .player-summary-wl,
+    .player-summary-rate {
+        font-weight: 700;
+    }
+    .player-summary-rate {
+        color: var(--color-accent-text);
+        font-size: var(--fs-hero);
+        line-height: 1.15;
+    }
+    .player-summary .h2h-card-clear {
+        color: var(--color-text-sub);
+        top: 8px;
+        right: 8px;
+    }
+    /* 지우기 단추가 있으면 승률이 그 밑에 깔리지 않게 오른쪽을 비운다 */
+    .player-summary:has(> .h2h-card-clear) {
+        padding-right: var(--space-11);
+    }
+
+    @media (max-width: 767.98px) {
+        .player-summary {
+            padding: var(--space-7);
+        }
+        .player-summary-avatar {
+            width: 64px;
+            height: 64px;
+        }
+        .player-summary:has(> .h2h-card-clear) {
+            padding-right: var(--space-7);
+        }
+        /* 좁은 화면은 승률 · 승패 · 총 전적을 한 줄로 편다 */
+        .player-summary-stats {
+            display: flex;
+            flex: 1 0 100%;
+            align-items: baseline;
+            gap: var(--space-4);
+            padding-top: var(--space-5);
+            border-top: 1px solid var(--color-border);
+        }
+        .player-summary-total {
+            margin-left: auto;
+        }
+        /* 상대전적은 두 선수를 나란히 세워 비교한다 */
+        .h2h-pick .player-summary {
+            flex-direction: column;
+            flex-wrap: nowrap;
+            gap: var(--space-4);
+            height: 100%;
+            padding: var(--space-7) var(--space-3);
+        }
+        .h2h-pick .player-summary-id {
+            flex: 1 0 auto;
+            width: 100%;
+            text-align: center;
+        }
+        .h2h-pick .player-summary-badges {
+            justify-content: center;
+        }
+        .h2h-pick .player-summary-stats {
+            display: block;
+            flex: none;
+            width: 100%;
+            text-align: center;
+        }
+        .h2h-pick .h2h-card-clear {
+            top: 2px;
+            right: 2px;
+        }
+    }
+}

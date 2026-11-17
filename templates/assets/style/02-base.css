@@ -1,0 +1,58 @@
+/* =============================================================================
+   2. 기본 요소 · 동작 상태(.fade · .collapse)
+   ============================================================================= */
+@layer base {
+    /* 스크롤바 자리를 미리 비운다. 모달을 열 때 켜면 Chrome이 vw에서 스크롤바 폭을 빼 화면이 밀린다. */
+    html {
+        scrollbar-gutter: stable;
+        scroll-padding-top: var(--sticky-top);
+    }
+    body {
+        overflow-y: scroll;
+        font-family: 'IBM Plex Sans KR', sans-serif;
+        font-size: var(--fs-body);
+        /* 숫자 고정폭은 여기서만 정한다. */
+        font-variant-numeric: tabular-nums;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        color: var(--color-text-main);
+        background: var(--color-bg);
+    }
+
+    a {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    /* 포커스 테두리는 그리지 않는다(디자인 결정). */
+    :focus-visible {
+        outline: none;
+    }
+
+    .modal-body,
+    .scroll-area {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scroll-thumb) transparent;
+    }
+    /* core.js가 붙였다 떼는 동작 상태(.fade + .is-open, .collapse) */
+    .fade {
+        transition: opacity 0.15s linear;
+    }
+    .fade:not(.is-open) {
+        opacity: 0;
+    }
+    .collapse:not(.is-open) {
+        display: none;
+    }
+    .collapsing {
+        height: 0;
+        overflow: hidden;
+        transition: height 0.35s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .fade,
+        .collapsing {
+            transition: none;
+        }
+    }
+}

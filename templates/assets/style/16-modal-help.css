@@ -1,0 +1,605 @@
+/* =============================================================================
+   16. 모달 · 선수 프로필 화면 · 도움말 · 사진/영상 팝업
+   ============================================================================= */
+@layer components {
+    /* ----- 모달 틀(core.js가 .is-open을 붙여 연다. 이름은 Bootstrap 모달과 같다) ----- */
+    .modal {
+        --modal-margin: 0.5rem;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1055;
+        display: none;
+        width: 100%;
+        height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        outline: 0;
+    }
+    .modal-dialog {
+        position: relative;
+        width: auto;
+        margin: var(--modal-margin);
+        pointer-events: none;
+    }
+    .modal.fade .modal-dialog {
+        transition: transform 0.3s ease-out;
+        transform: translate(0, -50px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .modal.fade .modal-dialog {
+            transition: none;
+        }
+    }
+    .modal.is-open .modal-dialog {
+        transform: none;
+    }
+    .modal-dialog-scrollable {
+        height: calc(100% - var(--modal-margin) * 2);
+    }
+    .modal-dialog-scrollable .modal-content {
+        max-height: 100%;
+    }
+    .modal-dialog-scrollable .modal-body {
+        overflow-y: auto;
+    }
+    .modal-dialog.modal-w-550 {
+        max-width: 550px;
+    }
+    .modal-content {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        overflow: hidden;
+        pointer-events: auto;
+        background-color: var(--color-card);
+        background-clip: padding-box;
+        outline: 0;
+        border-radius: var(--radius-xl);
+    }
+    .modal-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1050;
+        width: 100vw;
+        height: 100vh;
+        background-color: #000;
+    }
+    .modal-backdrop.fade {
+        opacity: 0;
+    }
+    .modal-backdrop.is-open {
+        opacity: 0.5;
+    }
+    .modal-header {
+        position: relative;
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        min-height: 60px;
+        padding: var(--space-5) 60px;
+    }
+    .modal-title {
+        margin: 0;
+        line-height: 27px;
+        overflow-wrap: anywhere;
+        font-size: var(--fs-heading);
+        font-weight: 700;
+        text-align: center;
+        width: 100%;
+        color: var(--color-text-main);
+    }
+    .modal-body {
+        position: relative;
+        flex: 1 1 auto;
+        padding: 1rem;
+        background: var(--color-card);
+    }
+    @media (min-width: 576px) {
+        .modal {
+            --modal-margin: 1.75rem;
+        }
+        .modal-dialog {
+            margin-right: auto;
+            margin-left: auto;
+        }
+    }
+
+    /* 닫기 X: 모달 머리 오른쪽 가운데 */
+    .btn-close {
+        box-sizing: border-box;
+        width: var(--control-h);
+        height: var(--control-h);
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent
+            url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e")
+            center / 12px auto no-repeat;
+        opacity: 0.5;
+    }
+    .btn-close:hover {
+        opacity: 0.75;
+    }
+    .btn-close:focus {
+        outline: 0;
+        opacity: 1;
+    }
+    html[data-theme='dark'] .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+    }
+    .modal-header .btn-close {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    /* 좁은 화면에서는 모달을 세로 가운데에 놓는다(.modal-dialog-centered 방식이라 스크롤 모달과 같이 써도 된다). */
+    @media (max-width: 767.98px) {
+        .modal-dialog {
+            display: flex;
+            align-items: center;
+            min-height: calc(100% - 1rem);
+        }
+    }
+
+    /* ----- 선수 프로필 화면(core.js openProfilePage): 열려 있으면 같은 페이지의 나머지를 가린다 ----- */
+    .container:has(> #profile-view:not(.d-none)) > :not(#profile-view) {
+        display: none;
+    }
+    .profile-back .icon {
+        width: 20px;
+        height: 20px;
+    }
+    /* 넓은 화면은 왼쪽에 대표 사진, 오른쪽에 기본 정보 */
+    .profile-top {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: var(--space-block-gap);
+        margin: var(--space-3) 0 var(--space-section-gap);
+    }
+    .profile-hero {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        overflow: hidden;
+        border-radius: var(--radius-xl);
+        background: var(--color-photo-bg);
+        color: #fff;
+    }
+    /* 16:9보다 낮아지지 않고, 옆 칸이 더 길면 같이 늘어난다 */
+    .profile-hero::before {
+        padding-top: 56.25%;
+        content: '';
+    }
+    .profile-photo .photo-fill {
+        object-position: 50% 28%;
+    }
+    .profile-hero-body {
+        position: relative;
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-7);
+        min-width: 0;
+        padding: 140px var(--space-10) var(--space-10);
+        background: var(--photo-shade);
+    }
+    .profile-name {
+        font-size: clamp(var(--fs-figure), 4vw, 56px);
+        line-height: 1.15;
+        outline: 0;
+        overflow-wrap: anywhere;
+    }
+    .profile-sub {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1);
+        min-height: 28px;
+        margin: var(--space-1) 0 0;
+        font-size: var(--fs-heading);
+    }
+    .profile-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+    }
+    /* 등록한 사진이 없으면 카드 바탕에 얼굴 원과 이름 */
+    .profile-hero.is-plain {
+        gap: var(--space-9);
+        align-items: center;
+        padding: var(--space-10);
+        background: var(--color-card);
+        color: var(--color-text-main);
+    }
+    .profile-hero.is-plain::before {
+        content: none;
+    }
+    .is-plain .profile-photo {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 120px;
+        height: 120px;
+        overflow: hidden;
+        border-radius: 50%;
+        background: var(--color-placeholder-bg);
+        font-size: var(--fs-figure);
+    }
+    .is-plain .profile-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .is-plain .profile-hero-body {
+        padding: 0;
+        background: none;
+    }
+    .is-plain .btn-white {
+        background: var(--color-bg-subtle);
+    }
+    .btn-white.is-soop {
+        color: #0b57d9;
+    }
+    .btn-white.is-youtube {
+        color: #e60000;
+    }
+    .is-plain .btn-white.is-soop {
+        color: var(--color-accent-text);
+    }
+    .is-plain .btn-white.is-youtube {
+        color: var(--color-lose-text);
+    }
+
+    /* 두 칸씩. 옆 카드가 없으면 남은 폭을 채운다 */
+    .profile-cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-section-gap) var(--space-block-gap);
+    }
+    .profile-cards > section {
+        flex: 1 1 min(100%, 400px);
+        min-width: 0;
+    }
+    .profile-cards > .is-wide {
+        flex-basis: 100%;
+    }
+    .profile-status {
+        margin: 0;
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+    }
+    .profile-status:empty {
+        display: none;
+    }
+    .profile-metrics {
+        display: grid;
+        gap: var(--space-5);
+        margin: 0;
+    }
+    .profile-metrics > div {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-5);
+    }
+    .profile-metrics dt,
+    .profile-facts dt {
+        color: var(--color-text-sub);
+        font-weight: 400;
+    }
+    .profile-metrics dd {
+        margin: 0;
+        font-size: var(--fs-title);
+        font-weight: 700;
+    }
+    .profile-rate {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: var(--space-3);
+        font-size: var(--fs-heading);
+        font-weight: 600;
+    }
+    .profile-rate strong {
+        font-size: var(--fs-figure);
+        line-height: 1.2;
+    }
+    #mp-format-rates {
+        margin-top: var(--space-6);
+    }
+    .profile-facts {
+        display: grid;
+        gap: var(--space-7) var(--space-5);
+        margin: 0;
+    }
+    /* 대표 사진 옆 칸은 좁고 높아 두 줄씩 나눠 채운다 */
+    .profile-top > .panel {
+        display: flex;
+        flex-direction: column;
+    }
+    .profile-top .profile-facts {
+        flex: 1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: space-evenly;
+    }
+    .profile-facts dt {
+        font-size: var(--fs-meta);
+    }
+    .profile-facts dd {
+        margin: 0;
+        font-size: var(--fs-heading);
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+    .profile-period {
+        margin: var(--space-7) 0 0;
+        padding-top: var(--space-6);
+        border-top: 1px solid var(--color-border);
+        color: var(--color-text-sub);
+        font-size: var(--fs-small);
+    }
+    /* 종족 옆 이달의 학생·코치 트로피 */
+    .profile-awards {
+        gap: var(--space-1);
+    }
+    .profile-awards:not(:empty)::before {
+        content: '·';
+    }
+    .help-btn.profile-award {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        width: auto;
+        font-size: var(--fs-small);
+        font-weight: 700;
+    }
+    .help-btn.profile-award,
+    .help-btn.profile-award:hover,
+    .help-btn.profile-award[aria-expanded='true'] {
+        color: inherit;
+    }
+    .profile-award .icon {
+        width: 18px;
+        height: 18px;
+        color: #ffd76a;
+    }
+    /* 사진이 없으면 흰 카드 위라 진하게 */
+    html:not([data-theme='dark']) .is-plain .profile-award .icon {
+        color: #c98a00;
+    }
+    #mp-notice-list .notice-avatar {
+        display: none;
+    }
+    #mp-notice-list .notice-meta > :first-child {
+        display: none;
+    }
+    @media (max-width: 991.98px) {
+        .profile-top {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .profile-top .profile-facts {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 767.98px) {
+        .profile-top {
+            gap: var(--space-7);
+            margin-bottom: var(--space-7);
+        }
+        .profile-hero-body {
+            gap: var(--space-1);
+            padding: var(--space-11) var(--space-7) var(--space-7);
+        }
+        .profile-links {
+            --btn-pad: var(--space-6);
+            gap: var(--space-2);
+        }
+        .profile-hero.is-plain {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-7);
+            padding: var(--space-8);
+        }
+        .profile-cards {
+            gap: var(--space-7);
+        }
+        .profile-facts dd {
+            font-size: var(--fs-body);
+        }
+    }
+
+    /* ----- 물음표 도움말. 좁은 화면에서 화면 밖으로 나가지 않게 폭을 제한한다 ----- */
+    .help-pop {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        flex: none;
+    }
+    .help-btn {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--color-text-faint);
+    }
+    .help-btn:hover,
+    .help-btn[aria-expanded='true'] {
+        color: var(--color-text-main);
+    }
+    /* 사이트의 다른 아이콘(.i-arrow)과 같은 마스크 방식으로 ⓘ를 만든다. */
+    .i-info {
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        font-size: 0;
+        background-color: currentColor;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.1' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3Ccircle cx='6' cy='3.5' r='0.8' fill='%23000'/%3E%3Cpath d='M6 5.4v3.4' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E")
+            center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.1' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3Ccircle cx='6' cy='3.5' r='0.8' fill='%23000'/%3E%3Cpath d='M6 5.4v3.4' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E")
+            center / contain no-repeat;
+    }
+
+    /* 상자는 카드의 overflow에 잘리지 않게 <body>에 띄운다. 위치는 core.js가 잡는다. */
+    .help-body {
+        position: fixed;
+        z-index: 1200;
+        width: max-content;
+        max-width: min(320px, calc(100vw - 16px));
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius-md);
+        background: var(--color-card);
+        color: var(--color-text-main);
+        text-align: left;
+    }
+    .help-head {
+        padding: var(--space-5) var(--space-5) 0;
+        font-weight: 700;
+    }
+    .help-lead {
+        margin: 0;
+        padding: var(--space-4) var(--space-5) 0;
+        font-size: var(--fs-meta);
+        font-weight: 600;
+        line-height: 1.55;
+        color: var(--color-text-main);
+    }
+    .help-rows {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: var(--space-1) var(--space-4);
+        margin: 0;
+        padding: var(--space-3) var(--space-5) 0;
+        font-size: var(--fs-meta);
+        line-height: 1.5;
+    }
+    .help-rows dt {
+        color: var(--color-text-faint);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .help-rows dd {
+        margin: 0;
+        color: var(--color-text-main);
+        font-weight: 600;
+    }
+    .help-note {
+        margin: var(--space-3) 0 0;
+        padding: var(--space-3) var(--space-5) var(--space-4);
+        border-top: 1px solid var(--color-border);
+        font-size: var(--fs-micro);
+        font-weight: 600;
+        line-height: 1.55;
+        color: var(--color-text-faint);
+    }
+    .help-lead:last-child,
+    .help-rows:last-child {
+        padding-bottom: var(--space-4);
+    }
+    /* ----- 사진 크게 보기 · 유튜브·숲 재생 팝업(media-lightbox.js) ----- */
+    /* 썸네일이 없는 영상(숲 다시보기 등)은 이름만 넣은 판으로 대신한다. 영상·연혁 카드와 어드민 미리보기가 같이 쓴다. */
+    .media-thumb-blank {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        font-size: var(--fs-section);
+        font-weight: 700;
+        color: var(--color-text-sub);
+    }
+    body.media-lightbox-open {
+        overflow: hidden;
+    }
+    .media-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr); /* 긴 제목이 창을 화면 밖으로 밀지 않게 */
+        place-items: center;
+        padding: var(--space-9);
+        background: rgba(6, 10, 18, 0.85);
+    }
+    .media-lightbox-inner {
+        width: min(960px, 100%);
+        background: var(--color-photo-bg);
+        border-radius: var(--radius-lg);
+    }
+    /* 쇼츠: 세로 9:16. 화면 높이에 맞춰 폭을 정한다 */
+    .media-lightbox.is-vertical .media-lightbox-inner {
+        width: min(420px, 100%, calc((100vh - 100px) * 9 / 16));
+    }
+    .media-lightbox-head {
+        display: flex;
+        align-items: center;
+        gap: var(--space-compact-gap);
+        padding: var(--space-4) var(--space-5) var(--space-4) var(--space-7);
+        font-size: var(--fs-body);
+        font-weight: 700;
+        color: #fff;
+    }
+    .media-lightbox-caption {
+        flex: 1;
+        min-width: 0;
+    }
+    .media-lightbox-yt {
+        flex: none;
+        font-size: var(--fs-small);
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.7);
+    }
+    .media-lightbox-yt:hover {
+        color: #fff;
+    }
+    .media-lightbox-close {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        border-radius: var(--radius-pill);
+    }
+    .media-lightbox-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+    .media-lightbox-video {
+        aspect-ratio: 16 / 9;
+    }
+    .media-lightbox.is-vertical .media-lightbox-video {
+        aspect-ratio: 9 / 16;
+    }
+    .media-lightbox-video iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+    .media-lightbox-img {
+        display: block;
+        width: 100%;
+        max-height: calc(100vh - 120px);
+        object-fit: contain;
+        background: #000;
+    }
+    @media (max-width: 767.98px) {
+        .media-lightbox {
+            padding: var(--space-5);
+        }
+        .media-lightbox-yt {
+            display: none;
+        }
+    }
+}

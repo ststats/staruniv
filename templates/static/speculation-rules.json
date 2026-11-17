@@ -1,0 +1,19 @@
+{
+  "prefetch": [
+    {
+      "where": {
+        "href_matches": [
+          "/",
+          "/schedule/*",
+          "/members/*",
+          "/records/*",
+          "/tier/*",
+          "/video/*",
+          "/stats/*",
+          "/tools/*"
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{#- JSON-LD는 실행되는 스크립트가 아니라 데이터라 CSP에 걸리지 않는다. #}
+{% block head_scripts %}
+    <script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "WebSite", "name": site_name, "url": canonical_url, "description": description} | tojson }}</script>
+{% endblock %}
+{% block content %}
+<section id="page-home" class="page-section active">
+    <div class="container home-body is-pending is-today-pending" id="home-body">
+    {#- 검색 결과의 사이트 이름·제목이 "스타대학"으로 잡히도록 페이지 대표 제목은 사이트 이름으로 둔다(보이는 이름은 메뉴의 로고). #}
+    <h1 class="sr-only">{{ site_name }}</h1>
+    {#- 멤버 사진·영상이 흐르는 띠(page-home.js renderHomeBand) #}
+    <a class="home-band" href="members/">
+        <span class="home-band-track" id="home-band-track" aria-hidden="true"></span>
+        <span class="home-band-body">
+            <span><strong class="home-band-title">캄몬스타즈</strong><span id="home-band-count"></span></span>
+            <span class="btn-pill btn-white">멤버 보기</span>
+        </span>
+    </a>
+
+    <section class="home-today">
+        <div class="section-title"><h2 class="section-title-label">오늘 일정</h2><span class="title-count" id="home-today-date"></span><a class="text-action" href="schedule/">전체 일정</a></div>
+        <div class="home-today-grid" id="home-today-grid" aria-live="polite" aria-busy="true"><p class="home-none">일정을 불러오는 중</p></div>
+    </section>
+
+    <section class="home-live">
+        <div class="section-title"><h2 class="section-title-label">방송 중</h2><span class="title-count" id="home-live-count"></span></div>
+        <div class="screen-grid" id="home-live-grid" aria-live="polite" aria-busy="true"><p class="home-none">방송 상태 확인 중</p></div>
+    </section>
+
+    {#- 활동 멤버의 생일·입단 기념일 중 오늘부터 7일 안의 것. 없으면 숨긴다 #}
+    <section id="home-anniv" hidden>
+        <div class="section-title"><h2 class="section-title-label">다가오는 기념일</h2><a class="text-action" href="schedule/">일정 보기</a></div>
+        <div class="screen-grid" id="home-anniv-grid"></div>
+    </section>
+
+    <div class="home-columns">
+        {#- 팬채널과 멤버 유튜브를 섞은 최신 영상 #}
+        <section class="clean-card panel home-videos">
+            <div class="section-title"><h2 class="section-title-label">최신 영상</h2><a class="text-action" href="video/">전체 보기</a></div>
+            <div class="home-video-grid" id="home-video-grid" aria-live="polite" aria-busy="true"><div class="content-state">영상을 불러오는 중</div></div>
+        </section>
+        <section class="clean-card panel home-notices">
+            <div class="section-title"><h2 class="section-title-label">최근 공지</h2><a class="text-action" href="members/?view=news">전체 보기</a></div>
+            <div class="notice-list" id="home-notice-list" aria-live="polite" aria-busy="true"><div class="content-state">최근 공지를 불러오는 중</div></div>
+        </section>
+    </div>
+
+    {#- 승패가 난 최근 열 경기와 그 승률(page-home.js renderHomeRecord) #}
+    <section class="clean-card panel">
+        <div class="section-title"><h2 class="section-title-label">최근 전적</h2><a class="text-action" href="records/">전체 보기</a></div>
+        <div class="home-record" id="home-record" aria-live="polite" aria-busy="true"><div class="content-state">전적을 불러오는 중</div></div>
+    </section>
+    </div>{#- /.container #}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ asset_url('core.js') }}"></script>
+<script src="{{ asset_url('api.js') }}"></script>
+<script src="{{ asset_url('soop.js') }}"></script>
+<script src="{{ asset_url('media-lightbox.js') }}"></script>
+<script src="{{ asset_url('video-card.js') }}"></script>
+<script src="{{ asset_url('page-home.js') }}"></script>
+{% endblock %}

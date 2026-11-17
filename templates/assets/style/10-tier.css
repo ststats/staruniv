@@ -1,0 +1,748 @@
+/* =============================================================================
+   10. 티어표
+   ============================================================================= */
+@layer pages {
+    /* ----- 티어표: 검색 줄, 붙는 바로가기 줄, 티어마다 이름 칸 + 카드 ----- */
+    .tier-tools {
+        display: flex;
+        gap: var(--space-5);
+        margin-bottom: var(--space-5);
+    }
+    .tier-tools .h2h-input {
+        min-height: var(--control-h);
+    }
+    .tier-live-toggle {
+        flex: none;
+        min-height: var(--control-h);
+        padding: 0 var(--space-8);
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: var(--color-card);
+        color: var(--color-text-main);
+        font-weight: 700;
+    }
+    .tier-live-toggle span {
+        color: var(--color-accent-text);
+    }
+    .tier-live-toggle[aria-pressed='true'] {
+        background: var(--color-button);
+        color: var(--color-on-button);
+    }
+    .tier-live-toggle[aria-pressed='true'] span {
+        color: inherit;
+    }
+    #view-tier-list > .tier-bar {
+        margin-bottom: var(--space-5);
+    }
+    .tier-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-5);
+        padding: var(--space-7) 0;
+        border-top: 1px solid var(--color-border);
+        scroll-margin-top: calc(var(--sticky-top) + var(--tier-bar-h));
+    }
+    .tier-row-head {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-3);
+    }
+    .tier-row-name {
+        font-size: var(--fs-title);
+        line-height: 1.3;
+    }
+    .tier-row-races {
+        display: grid;
+        gap: var(--space-9);
+    }
+    .tier-chip-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: var(--space-4);
+    }
+    /* 현황판의 얼굴 + 이름 작은 카드. 티어표는 방송 화면(꺼져 있으면 얼굴)이 위에 오는 .screen-card.tier-tile */
+    .tier-card {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        min-width: 0;
+        max-width: 100%;
+        padding: var(--space-3) var(--space-6) var(--space-3) var(--space-3);
+        border: 0;
+        border-radius: var(--radius-md);
+        background: var(--color-bg-subtle);
+        color: inherit;
+        text-align: left;
+        transition: background 0.15s;
+    }
+    .tier-card:hover {
+        background: var(--color-subtle-hover);
+    }
+    .tier-card-avatar,
+    .tier-tile-avatar {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: var(--color-placeholder-bg);
+        font-size: var(--fs-heading);
+    }
+    .tier-card-text {
+        display: block;
+        min-width: 0;
+        line-height: 1.35;
+    }
+    .tier-card-name,
+    .tier-card-sub > span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .tier-card-name {
+        display: block;
+    }
+    .tier-card-sub {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-2);
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+    }
+    /* 100장 넘는 방송 화면을 그려서 화면 밖 카드는 레이아웃·페인트를 건너뛴다. 높이는 화면 폭마다 달라
+       page-tier.js syncTierCardHeight가 실제 높이를 --tier-tile-h로 넣고, 값이 없을 때만 기본값을 쓴다. */
+    .tier-tile {
+        content-visibility: auto;
+        contain-intrinsic-size: auto var(--tier-tile-h, 180px);
+    }
+    /* 높이를 잴 기준으로 맨 앞 카드 하나는 건너뛰지 않는다(건너뛰는 카드를 재면 예상 높이가 그대로 돌아온다). */
+    .tier-tile.is-measure {
+        content-visibility: visible;
+    }
+    .tier-tile-avatar {
+        width: 80px;
+        height: 80px;
+    }
+    /* 스타 카테고리가 아닌 방송은 흑백으로 가라앉힌다 */
+    .tier-tile.is-offcate:not(:hover) .screen-card-media {
+        filter: grayscale(1);
+        opacity: 0.6;
+    }
+    .tier-tile.is-offcate .screen-card-name {
+        color: var(--color-text-sub);
+    }
+
+    /* 방송 미리보기(page-tier.js tierPeekShow) */
+    .tier-peek {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 1050;
+        width: 320px;
+        overflow: hidden;
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius-lg);
+        background: var(--color-card);
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 0.12s ease,
+            visibility 0s linear 0.12s;
+        will-change: transform;
+    }
+    .tier-peek.is-open {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.12s ease;
+    }
+    .tier-peek-img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        background: var(--color-photo-bg);
+    }
+    .tier-peek.is-offcate .tier-peek-img {
+        filter: grayscale(1);
+    }
+    .tier-peek-body {
+        padding: var(--space-5) var(--space-7) var(--space-6);
+        font-size: var(--fs-small);
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+    .tier-peek-body small {
+        color: var(--color-text-sub);
+    }
+    .page-source {
+        margin: var(--space-9) 0 0;
+        color: var(--color-text-sub);
+        font-size: var(--fs-small);
+    }
+    .page-source a {
+        color: inherit;
+    }
+    .page-source a:hover {
+        color: var(--color-text-main);
+    }
+
+    /* ----- 현황판: 대학 카드를 누르면 한 줄을 다 쓰며 명단이 펼쳐진다 ----- */
+    .board-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        grid-auto-flow: dense;
+        gap: var(--space-7);
+    }
+    .board-grid > .content-state {
+        grid-column: 1 / -1;
+    }
+    .board-team {
+        overflow: hidden;
+        border-radius: 22px;
+        background: var(--color-card);
+        scroll-margin: calc(var(--sticky-top) + var(--space-7)) 0 var(--space-7);
+    }
+    .board-team.is-open {
+        grid-column: 1 / -1;
+    }
+    .board-team-head {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: var(--space-2) var(--space-6);
+        width: 100%;
+        padding: var(--space-8) var(--space-8);
+        border: 0;
+        background: none;
+        color: inherit;
+        text-align: left;
+    }
+    .board-team-head:hover {
+        background: var(--color-row-hover);
+    }
+    .board-team-head.has-color {
+        background: var(--board-color);
+        color: #fff;
+    }
+    .board-team-head.has-color:hover {
+        background: color-mix(in srgb, var(--board-color) 88%, #fff);
+    }
+    .board-team-head.is-light {
+        color: #14264a;
+    }
+    /* 카드 색과 로고 색이 겹쳐도 보이게 흰 칸에 담는다 */
+    .board-team-logo {
+        display: flex;
+        grid-row: 1 / span 2;
+        align-self: center;
+        padding: var(--space-2);
+        border-radius: 14px;
+        background: #fff;
+    }
+    .board-team-line {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-5);
+        font-size: var(--fs-title);
+    }
+    .board-team-meta {
+        color: var(--color-text-sub);
+        font-size: var(--fs-small);
+    }
+    .has-color .board-team-meta {
+        color: inherit;
+    }
+    .board-team-roles {
+        display: flex;
+        grid-column: 1 / -1;
+        flex-wrap: wrap;
+        gap: 2px var(--space-8);
+        margin-top: var(--space-2);
+        font-size: var(--fs-small);
+        font-weight: 600;
+    }
+    .board-members {
+        padding: var(--space-6) var(--space-8) var(--space-8);
+    }
+    .board-members[hidden] {
+        display: none;
+    }
+    @media (max-width: 767.98px) {
+        .tier-tools {
+            gap: var(--space-3);
+        }
+        .tier-live-toggle {
+            padding: 0 var(--space-7);
+        }
+        .tier-tile-avatar {
+            width: 60px;
+            height: 60px;
+        }
+        .tier-row-races {
+            gap: var(--space-8);
+        }
+        .tier-chip-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-3);
+        }
+        .tier-chip-list .tier-card {
+            padding-right: var(--space-3);
+        }
+        .board-members {
+            padding: var(--space-5);
+        }
+    }
+
+    /* ----- 상대전적 (티어표 서브탭) ----- */
+    .h2h-topbar {
+        display: flex;
+        align-items: center;
+        gap: var(--space-compact-gap);
+        margin-bottom: var(--space-content-gap);
+    }
+    .h2h-pick {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: var(--space-card-gap);
+        margin-bottom: var(--space-block-gap);
+    }
+    .h2h-slot-inner:has(> .player-summary) {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        height: 100%;
+    }
+    /* VS는 카드 높이의 한가운데에 오도록 라벨 높이만큼 내린다 */
+    .h2h-vs {
+        align-self: center;
+        margin-top: var(--space-8);
+        font-size: var(--fs-heading);
+        font-weight: 700;
+        color: var(--color-text-sub);
+    }
+    .h2h-slot-inner {
+        position: relative;
+    }
+    .h2h-slot-label {
+        display: block;
+        margin-bottom: var(--space-label-gap);
+        font-size: var(--fs-small);
+        font-weight: 600;
+        color: var(--color-text-sub);
+    }
+    .h2h-input {
+        width: 100%;
+        min-height: var(--control-h);
+        padding: 0 var(--space-7);
+        border: 0;
+        background: var(--color-card);
+        border-radius: var(--radius-pill);
+        font-size: var(--fs-body);
+        color: var(--color-text-main);
+    }
+    select.h2h-input {
+        padding-right: var(--space-3);
+        border: 0 solid transparent;
+        border-right-width: var(--space-6);
+    }
+    /* 검색칸(type=search)은 어디서나 왼쪽에 돋보기가 붙는다 */
+    .h2h-input[type='search'] {
+        padding-left: var(--space-11);
+        background-image: var(--icon-search);
+        background-position: 18px center;
+        background-size: 18px;
+        background-repeat: no-repeat;
+    }
+    .h2h-input::placeholder {
+        color: var(--color-text-faint);
+    }
+    /* 검색 추천: 이름이 맞으면 먼저, 대학이 맞으면 그 소속 선수들이 뒤따른다 */
+    .h2h-suggest {
+        position: absolute;
+        z-index: 30;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        max-height: 380px;
+        overflow-y: auto;
+        padding: var(--space-3);
+        border: 1px solid var(--color-border-strong);
+        background: var(--color-card);
+        border-radius: var(--radius-md);
+    }
+    .h2h-suggest-head {
+        position: sticky;
+        top: calc(-1 * var(--space-3)); /* .h2h-suggest의 padding만큼 올려 붙여 목록 위에 고정한다 */
+        z-index: 1;
+        margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) var(--space-1);
+        padding: var(--space-4) var(--space-5);
+        background: var(--color-card);
+        border-bottom: 1px solid var(--color-border);
+        font-size: var(--fs-meta);
+        font-weight: 700;
+        color: var(--color-text-sub);
+    }
+    .h2h-suggest-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-inline-gap);
+        width: 100%;
+        min-height: var(--control-h);
+        padding: var(--space-2) var(--space-3);
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: none;
+        text-align: left;
+    }
+    .h2h-suggest-item:hover {
+        background: var(--color-row-hover);
+    }
+    .h2h-suggest-avatar {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        object-fit: cover;
+        background: var(--color-placeholder-bg);
+        font-size: var(--fs-small);
+    }
+    .h2h-suggest-name {
+        font-size: var(--fs-list-name);
+        font-weight: 700;
+        color: var(--color-text-main);
+        white-space: nowrap;
+    }
+    .h2h-suggest-alt {
+        flex: none;
+        font-size: var(--fs-meta);
+        color: var(--color-text-faint);
+    }
+    .h2h-suggest-team {
+        font-size: var(--fs-meta);
+        color: var(--color-text-sub);
+    }
+    .h2h-suggest-count {
+        margin-left: auto;
+        flex: none;
+        font-size: var(--fs-meta);
+        color: var(--color-text-faint);
+    }
+    /* 엔트리 선수 목록: 떠 있는 팝업이 아니라 제자리 목록 */
+    .h2h-suggest.entry-list {
+        position: static;
+        max-height: 460px;
+    }
+    .entry-list .h2h-suggest-item {
+        min-width: 0;
+    }
+    .entry-list .h2h-suggest-name {
+        flex: 0 1 auto;
+        min-width: 2.5em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .entry-list .h2h-suggest-item .tier-badge {
+        margin-left: auto;
+    }
+    /* 칸이 좁을 때는 소속이 먼저 줄어들고 이름은 끝까지 남긴다 */
+    .entry-list .h2h-suggest-team {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+    .entry-list .h2h-suggest-item.is-picked {
+        background: var(--color-accent);
+    }
+    .entry-list .h2h-suggest-item.is-picked > span {
+        color: var(--color-on-accent);
+    }
+    .h2h-card-clear {
+        position: absolute;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-size: var(--fs-small);
+    }
+
+    /* 맞대결 점수판 */
+    .h2h-score {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+        gap: var(--space-content-gap);
+        align-items: center;
+        padding: var(--space-8) var(--space-8);
+        background: var(--color-card);
+        border-radius: var(--radius-xl);
+    }
+    .h2h-score-side {
+        text-align: center;
+    }
+    .h2h-score-name {
+        font-size: var(--fs-list-name);
+        font-weight: 700;
+        color: var(--color-text-sub);
+    }
+    .h2h-score-num {
+        font-size: var(--fs-figure);
+        font-weight: 700;
+        line-height: 1.1;
+    }
+    .h2h-score-num.is-a {
+        color: var(--color-accent-text);
+    }
+    .h2h-score-num.is-b {
+        color: var(--color-text-sub);
+    }
+    .h2h-score-mid {
+        text-align: center;
+    }
+    .h2h-score-rate {
+        font-size: var(--fs-body);
+        font-weight: 700;
+        color: var(--color-text-main);
+    }
+    .h2h-score .rate-bar {
+        margin: var(--space-3) 0;
+    }
+    .h2h-score-total {
+        font-size: var(--fs-meta);
+        color: var(--color-text-sub);
+    }
+
+    .h2h-map {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px var(--space-3);
+        padding: var(--space-6) var(--space-7);
+        background: var(--color-card);
+        border-radius: var(--radius-lg);
+    }
+    .h2h-map-name {
+        font-size: var(--fs-small);
+        font-weight: 700;
+        color: var(--color-text-main);
+    }
+    .h2h-map-rec {
+        font-size: var(--fs-small);
+        color: var(--color-text-sub);
+    }
+    .h2h-map > .rate-bar {
+        grid-column: 1 / -1;
+        height: 8px;
+        margin-top: var(--space-1);
+    }
+
+    /* 경기 목록은 전적 페이지 표(.stat-table)를 그대로 쓴다 */
+    .h2h-more-wrap {
+        margin-top: var(--space-3);
+    }
+    /* ----- 선수분석 탭: 전적 페이지의 개인 프로필 틀에 분석 전용 부품만 더한다 ----- */
+    #analysis-search {
+        margin-bottom: var(--space-block-gap);
+    }
+    /* 따로 다시 그리는 구역을 묶기만 한다(배치에는 영향이 없다) */
+    .analysis-sec {
+        display: contents;
+    }
+    .analysis-formline {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        margin-bottom: var(--space-block-gap);
+        padding: var(--space-5) var(--space-9);
+        background: var(--color-card);
+        border-radius: var(--radius-lg);
+    }
+    .analysis-formline-label {
+        flex: none;
+        font-size: var(--fs-small);
+        font-weight: 700;
+        color: var(--color-text-sub);
+        white-space: nowrap;
+    }
+    .analysis-formline-badges {
+        display: flex;
+        gap: var(--space-1);
+        flex: 1;
+        min-width: 0;
+    }
+
+    .analysis-columns {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+        gap: var(--space-block-gap);
+    }
+
+    .analysis-chart-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-top: var(--space-2);
+    }
+    .analysis-chart-grid {
+        stroke: var(--color-border);
+        stroke-width: 1;
+    }
+    .analysis-chart-grid.is-mid {
+        stroke-dasharray: 4 4;
+    }
+    .analysis-chart-axis {
+        fill: var(--color-text-faint);
+        font-size: var(--fs-micro);
+    }
+    /* 막대를 짚어 읽는 동안 옆 수치가 흐리면 대조가 안 되어 눈금 숫자도 같이 진해진다. */
+    .analysis-chart-axis,
+    .analysis-chart-label {
+        transition: fill 0.12s;
+    }
+    .analysis-chart-svg:hover .analysis-chart-axis,
+    .analysis-chart-svg:hover .analysis-chart-label {
+        fill: var(--color-text-main);
+    }
+    .analysis-bar {
+        transition: opacity 0.1s;
+    }
+    .analysis-chart-svg:hover .analysis-bar {
+        opacity: 0.55;
+    }
+    .analysis-chart-svg .analysis-bar:hover {
+        opacity: 1;
+    }
+    .analysis-bar-win {
+        fill: var(--color-accent-text);
+    }
+    .analysis-bar-lose {
+        fill: var(--color-lose);
+    }
+    .analysis-rate-line {
+        stroke: var(--color-text-main);
+        stroke-width: 2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+    }
+    .analysis-rate-dot {
+        fill: var(--color-card);
+        stroke: var(--color-text-main);
+        stroke-width: 2;
+    }
+    .analysis-chart-label {
+        fill: var(--color-text-faint);
+        font-size: var(--fs-micro);
+    }
+    .analysis-chart-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-6);
+        margin-top: var(--space-1);
+        font-size: var(--fs-meta);
+        color: var(--color-text-sub);
+    }
+    .analysis-chart-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+    }
+    .analysis-legend-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+    }
+    .analysis-legend-dot.is-win {
+        background: var(--color-accent-text);
+    }
+    .analysis-legend-dot.is-lose {
+        background: var(--color-lose);
+    }
+    .analysis-legend-line {
+        width: 14px;
+        height: 2px;
+        background: var(--color-text-main);
+    }
+
+    @media (max-width: 767.98px) {
+        .board-grid {
+            gap: var(--space-4);
+        }
+        .board-team-head {
+            padding: var(--space-6) var(--space-7);
+        }
+
+        .h2h-pick {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-inline-gap);
+        }
+        .h2h-vs {
+            display: none;
+        }
+        /* 검색 추천은 반 칸으로는 좁아 두 칸 폭으로 편다 */
+        .h2h-slot .h2h-suggest {
+            width: calc(200% + var(--space-inline-gap));
+        }
+        .h2h-slot:last-child .h2h-suggest {
+            left: auto;
+        }
+        .h2h-suggest-item {
+            gap: var(--space-3);
+        }
+        .h2h-suggest-alt,
+        .h2h-suggest-count {
+            display: none;
+        }
+        .h2h-score {
+            gap: var(--space-inline-gap);
+            padding: var(--space-7) var(--space-3);
+        }
+        .h2h-score-num {
+            font-size: var(--fs-hero);
+        }
+        .h2h-map {
+            grid-template-columns: minmax(0, 1fr);
+            padding: var(--space-4) var(--space-5);
+        }
+        .h2h-map-rec {
+            font-size: var(--fs-meta);
+        }
+        .h2h-map > .rate-bar {
+            height: 6px;
+        }
+
+        .analysis-formline {
+            padding: var(--space-5) var(--space-7);
+            gap: var(--space-label-gap);
+        }
+        .analysis-formline-label {
+            font-size: var(--fs-micro);
+        }
+        .analysis-formline-badges {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(0, 28px));
+            justify-content: end;
+            gap: 2px;
+        }
+        .analysis-formline-badges > span {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1;
+            font-size: var(--fs-micro);
+        }
+    }
+    @media (max-width: 575.98px) {
+        .h2h-suggest.entry-list {
+            max-height: 300px;
+            padding: var(--space-3) var(--space-1);
+        }
+        .entry-list .h2h-suggest-head {
+            margin-right: calc(-1 * var(--space-1));
+            margin-left: calc(-1 * var(--space-1));
+        }
+        .entry-list .h2h-suggest-item {
+            gap: var(--space-1);
+            padding-right: var(--space-1);
+            padding-left: var(--space-1);
+        }
+        .entry-list .h2h-suggest-team {
+            display: none;
+        }
+    }
+}

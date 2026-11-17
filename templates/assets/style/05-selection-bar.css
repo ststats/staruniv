@@ -1,0 +1,213 @@
+/* =============================================================================
+   5. 고르는 줄: 사람 · 채널 · 형식(.avatar-bar)과 티어(.tier-bar)이 같은 알약 줄을 쓴다.
+   한 줄로 두고 넘치면 옆으로 밀며(core.js attachBarScroll), 스크롤하면 위에 붙는다.
+   폰에서는 선택칸 하나만 보이고 누르면 항목이 펼쳐진다(core.js attachBarPick).
+   ============================================================================= */
+@layer components {
+    .selection-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-8);
+        align-items: start;
+    }
+    .selection-content {
+        min-width: 0;
+    }
+    .avatar-bar,
+    .tier-bar {
+        position: sticky;
+        top: var(--sticky-top);
+        z-index: 90;
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        min-width: 0;
+        /* 붙었을 때 뒤 내용이 비치지 않게 바탕을 깔고, 카드가 줄 옆으로 보이지 않게 양옆까지 덮는다 */
+        margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3));
+        padding: var(--space-3);
+        background: var(--color-bg);
+    }
+    .bar-panel {
+        display: flex;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: var(--space-3);
+        min-width: 0;
+    }
+    .bar-pick {
+        display: none;
+    }
+    .avatar-bar-tools {
+        display: flex;
+        flex: none;
+        gap: var(--space-3);
+    }
+    /* 껍데기는 core.js가 감싸기 전(불러오는 중)에도 보인다 */
+    .avatar-selector-scroll,
+    .tier-bar-list {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+    .avatar-selector-scroll::-webkit-scrollbar,
+    .tier-bar-list::-webkit-scrollbar {
+        display: none;
+    }
+    .avatar-selector-list,
+    .tier-bar-list {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+    }
+    .avatar-selector-list {
+        width: max-content;
+        min-height: var(--control-h);
+    }
+
+    #indiv-former-wrap {
+        display: contents;
+    }
+    .avatar-select-item,
+    .tier-bar-item {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-3);
+        min-height: var(--control-h);
+        padding: 0 var(--space-7);
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: var(--color-card);
+        color: var(--color-text-sub);
+        cursor: pointer;
+        font-size: var(--fs-small);
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        transition:
+            background 0.15s,
+            color 0.15s;
+    }
+    .avatar-select-item:hover,
+    .tier-bar-item:hover {
+        color: var(--color-text-main);
+    }
+    .avatar-select-item.active,
+    .tier-bar-item.active {
+        background: var(--color-button);
+        color: var(--color-on-button);
+    }
+    .avatar-select-item:has(.avatar-select-photo, .video-bar-avatar) {
+        padding-left: var(--space-2);
+    }
+    .avatar-select-photo {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: var(--color-placeholder-bg);
+    }
+    .avatar-select-tier,
+    .tier-bar-count {
+        font-size: var(--fs-badge);
+    }
+
+    .is-scrollable :is(.avatar-selector-scroll, .tier-bar-list) {
+        cursor: grab;
+    }
+    .is-dragging :is(.avatar-selector-scroll, .tier-bar-list) {
+        cursor: grabbing;
+        user-select: none;
+    }
+    .is-dragging :is(.avatar-select-item, .tier-bar-item) {
+        pointer-events: none;
+    }
+
+    @media (max-width: 767.98px) {
+        .bar-pick {
+            display: flex;
+            flex: 1 1 auto;
+            align-items: center;
+            gap: var(--space-3);
+            min-width: 0;
+            min-height: var(--control-h);
+            padding: 0 var(--space-7);
+            border: 0;
+            border-radius: var(--radius-pill);
+            background: var(--color-card);
+            color: var(--color-text-main);
+            cursor: pointer;
+            font-size: var(--fs-body);
+            font-weight: 600;
+        }
+        .bar-pick:has(.avatar-select-photo, .video-bar-avatar) {
+            padding-left: var(--space-2);
+        }
+        .bar-pick .avatar-select-live {
+            display: none;
+        }
+        .bar-pick > svg {
+            margin-left: auto;
+            transition: transform 0.15s;
+        }
+        .is-open > .bar-pick > svg {
+            transform: rotate(180deg);
+        }
+        .bar-panel {
+            position: absolute;
+            top: 100%;
+            right: var(--space-3);
+            left: var(--space-3);
+            display: none;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: var(--space-3);
+            max-height: 62vh;
+            padding: var(--space-5);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            border-radius: var(--radius-lg);
+            background: var(--color-card);
+            box-shadow: 0 16px 40px rgb(10 20 45 / 0.28);
+        }
+        .bar-panel:has(.video-bar-avatar) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .is-open > .bar-panel {
+            display: grid;
+        }
+        /* 칸들이 한 격자에 놓이게 중간 껍데기를 없앤다 */
+        .bar-panel :is(.avatar-bar-tools, .avatar-selector-scroll, .avatar-selector-list, .tier-bar-list) {
+            display: contents;
+        }
+        .bar-panel :is(.avatar-select-item, .tier-bar-item) {
+            min-width: 0;
+            padding-right: var(--space-4);
+            padding-left: var(--space-4);
+            background: var(--color-bg);
+            color: var(--color-text-main);
+        }
+        .bar-panel .avatar-select-item:has(.avatar-select-photo, .video-bar-avatar) {
+            justify-content: flex-start;
+            padding-left: var(--space-2);
+        }
+        .bar-panel :is(.avatar-select-item, .tier-bar-item).active {
+            background: var(--color-button);
+            color: var(--color-on-button);
+        }
+        /* 방송 중 점은 이름 자리를 뺏지 않게 사진 귀퉁이에 얹는다 */
+        .bar-panel .avatar-select-item {
+            position: relative;
+        }
+        .bar-panel .avatar-select-live {
+            position: absolute;
+            top: 6px;
+            left: 34px;
+        }
+        .bar-panel .avatar-select-photo ~ .avatar-select-tier {
+            display: none;
+        }
+    }
+}

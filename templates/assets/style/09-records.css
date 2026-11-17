@@ -1,0 +1,497 @@
+/* =============================================================================
+   9. 전적
+   ============================================================================= */
+@layer pages {
+    .record-stack,
+    .record-side {
+        display: grid;
+        gap: var(--space-block-gap);
+    }
+    .record-columns {
+        display: grid;
+        gap: var(--space-block-gap);
+        align-items: start;
+    }
+    .record-columns > * {
+        min-width: 0;
+    }
+    @media (min-width: 1100px) {
+        .record-columns {
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        }
+    }
+
+    /* 채우기 전에도 자리를 잡아 아래 목록이 밀리지 않게 한다 */
+    .record-hero:empty {
+        min-height: 170px;
+    }
+    .record-tiles:empty {
+        min-height: 224px;
+    }
+    @media (min-width: 1100px) {
+        .record-tiles:empty {
+            min-height: 122px;
+        }
+    }
+
+    /* 형식 칸: 승률을 보여주는 필터 */
+    .record-tiles {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: var(--space-3);
+    }
+    .record-tile {
+        display: grid;
+        gap: var(--space-1);
+        padding: var(--space-7) var(--space-8);
+        border: 0;
+        border-radius: var(--radius-lg);
+        background: var(--color-card);
+        color: inherit;
+        text-align: left;
+        transition: background 0.15s;
+    }
+    .record-tile:hover {
+        background: var(--color-row-hover);
+    }
+    .record-tile.active {
+        box-shadow: inset 0 0 0 2px var(--color-accent);
+    }
+    .record-tile.active .record-tile-label {
+        color: var(--color-accent-text);
+    }
+    .record-tile-label {
+        font-size: var(--fs-small);
+        font-weight: 700;
+    }
+    .record-tile-rate {
+        font-size: var(--fs-hero);
+        line-height: 1.2;
+    }
+    .record-tile-text {
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+        white-space: nowrap;
+    }
+    .record-tile .record-bar {
+        margin-top: var(--space-2);
+    }
+
+    .is-up {
+        color: var(--color-accent-text);
+    }
+    .is-down {
+        color: var(--color-lose-text);
+    }
+
+    /* 머리판: 두 테마 모두 어두운 판이라 글자 토큰을 어두운 바탕 값으로 바꿔 쓴다 */
+    .record-hero {
+        --bar-h: 10px;
+        --color-accent-text: #7aaeff;
+        --color-lose-text: #ff8a8f;
+        --color-text-sub: rgba(255, 255, 255, 0.74);
+        --color-border: rgba(255, 255, 255, 0.24);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-6) var(--space-7);
+        padding: var(--space-9);
+        border-radius: var(--radius-xl);
+        background: linear-gradient(120deg, #101a30, #14356f);
+        color: #fff;
+    }
+    .record-hero-photo {
+        display: flex;
+        flex: none;
+    }
+    .record-hero-logo,
+    .record-hero-avatar {
+        width: 88px;
+        height: 88px;
+    }
+    .record-hero-avatar {
+        border-radius: 50%;
+        background: var(--color-placeholder-bg);
+        object-fit: cover;
+    }
+    .record-hero-id {
+        flex: 1;
+        min-width: 0;
+    }
+    .record-hero-name {
+        margin: 0;
+        font-size: var(--fs-hero);
+        font-weight: 700;
+        line-height: 1.25;
+    }
+    .record-hero-badges {
+        margin-top: var(--space-1);
+        color: var(--color-text-sub);
+        font-size: var(--fs-small);
+    }
+    .record-hero-score {
+        display: flex;
+        align-items: center;
+        gap: var(--space-6);
+        font-size: var(--fs-small);
+        line-height: 1.5;
+    }
+    .record-hero-rate {
+        font-size: calc(var(--fs-figure) * 1.15);
+        line-height: 1;
+    }
+    .record-hero .record-bar {
+        flex: 0 0 100%;
+    }
+
+    /* 경기 한 줄 */
+    .record-list {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-2);
+    }
+    .record-match {
+        display: flex;
+        align-items: center;
+        gap: var(--space-5);
+        width: 100%;
+        min-height: 60px;
+        padding: var(--space-3) var(--space-5);
+        border: 0;
+        border-radius: var(--radius-md);
+        background: linear-gradient(90deg, var(--match-tint, var(--color-row-hover)), transparent 70%);
+        color: inherit;
+        text-align: left;
+    }
+    .record-match.is-win {
+        --match-tint: color-mix(in srgb, var(--color-accent) 15%, transparent);
+    }
+    .record-match.is-lose {
+        --match-tint: color-mix(in srgb, var(--color-lose) 14%, transparent);
+    }
+    .record-match-main,
+    .record-match-info {
+        display: grid;
+        flex: 1;
+        gap: 2px;
+        min-width: 0;
+        line-height: 1.35;
+    }
+    .record-match-main > b,
+    .record-match-info > b {
+        overflow: hidden;
+        font-size: var(--fs-body);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .record-match-main > span,
+    .record-match-info > span {
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+    }
+    .record-match-main > .record-match-team {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1);
+    }
+    .record-match-info {
+        flex: none;
+        text-align: right;
+    }
+    .record-match-score {
+        font-size: var(--fs-title);
+        font-weight: 700;
+    }
+    .is-win > .record-match-score {
+        color: var(--color-accent-text);
+    }
+    .is-lose > .record-match-score {
+        color: var(--color-lose-text);
+    }
+    button.record-match:hover .record-match-main > b,
+    button.record-row:hover .record-row-name {
+        color: var(--color-accent-text);
+    }
+    .m-arrow {
+        display: inline-flex;
+        color: var(--color-text-faint);
+        transition: transform 0.2s;
+    }
+    .match-row[aria-expanded='true'] .m-arrow {
+        transform: rotate(180deg);
+    }
+
+    /* 펼친 세트: 우리 선수 · 결과 · 상대 선수를 가운데로 모은다 */
+    .record-sets {
+        display: grid;
+        gap: var(--space-3);
+        margin: 0 0 var(--space-4);
+        padding: var(--space-6) var(--space-7);
+        border-radius: var(--radius-md);
+        background: var(--color-bg-subtle);
+        font-size: var(--fs-small);
+    }
+    .record-set {
+        display: grid;
+        grid-template-columns: 72px minmax(0, 1fr) 20px minmax(0, 1fr) 72px;
+        align-items: center;
+        gap: var(--space-3);
+    }
+    .record-set-label,
+    .record-set-map {
+        overflow: hidden;
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .record-set-map {
+        text-align: right;
+    }
+    .record-set-player {
+        display: flex;
+        min-width: 0;
+        color: var(--color-text-sub);
+    }
+    .record-set-label + .record-set-player {
+        justify-content: flex-end;
+    }
+    .record-set-player.is-win {
+        color: var(--color-text-main);
+        font-weight: 700;
+    }
+    .record-set-result {
+        color: var(--color-text-sub);
+        font-weight: 700;
+        text-align: center;
+    }
+    .record-set-result.is-win {
+        color: var(--color-accent-text);
+    }
+
+    .record-set-result.is-lose {
+        color: var(--color-lose-text);
+    }
+
+    /* 상대 · 맵 한 줄 */
+    .record-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-4);
+        width: 100%;
+        padding: var(--space-3) 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font-size: var(--fs-body);
+        text-align: left;
+    }
+    .record-row-name {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: var(--space-4);
+        min-width: 0;
+        font-weight: 700;
+    }
+    .record-row-text {
+        color: var(--color-text-sub);
+        font-size: var(--fs-small);
+    }
+    .record-row-rate {
+        width: 48px;
+        text-align: right;
+    }
+    .record-row > .record-bar {
+        flex: 0 0 100%;
+    }
+
+    /* 종족전 세 칸 */
+    .record-races {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-3);
+    }
+    .record-race {
+        display: grid;
+        justify-items: start;
+        gap: var(--space-1);
+        padding: var(--space-6);
+        border-radius: var(--radius-md);
+        background: color-mix(in srgb, var(--race) 12%, var(--color-card));
+    }
+    .record-race.is-t {
+        --race: var(--color-race-t);
+    }
+    .record-race.is-z {
+        --race: var(--color-race-z);
+    }
+    .record-race.is-p {
+        --race: var(--color-race-p);
+    }
+    .record-race > .record-bar {
+        width: 100%;
+        margin-top: var(--space-1);
+    }
+    .record-race-rate {
+        font-size: var(--fs-title);
+        line-height: 1.2;
+    }
+    .record-race-text {
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+    }
+
+    /* 형식별 1위 세 명 */
+    .record-leaders {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-3);
+        margin-bottom: var(--space-3);
+    }
+    .record-leader {
+        position: relative;
+        height: 220px;
+        overflow: hidden;
+        padding: 0;
+        border: 0;
+        border-radius: var(--radius-lg);
+        background: var(--color-photo-bg);
+        color: #fff;
+        text-align: left;
+    }
+    .record-leader-body {
+        position: absolute;
+        inset: 0; /* 어둠이 사진 높이만큼 퍼져 윗줄 글자까지 읽힌다 */
+        display: grid;
+        align-content: end;
+        padding: var(--space-6) var(--space-7);
+        background: var(--photo-shade);
+        font-size: var(--fs-small);
+        line-height: 1.35;
+        text-shadow: 0 1px 4px var(--color-photo-bg);
+    }
+    .record-leader-value {
+        font-size: var(--fs-hero);
+        line-height: 1.2;
+    }
+
+    /* 전체 멤버: 위에 사진과 이름, 아래에 승률과 승패 */
+    .record-summary-filters {
+        margin-bottom: var(--space-5);
+    }
+    .record-members {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(46%, 200px), 1fr));
+        gap: var(--space-3);
+    }
+    .record-member {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4);
+        padding: var(--space-7);
+        border: 0;
+        border-radius: var(--radius-lg);
+        background: var(--color-card);
+        color: inherit;
+        text-align: left;
+        transition: background 0.15s;
+    }
+    .record-member:hover {
+        background: var(--color-row-hover);
+    }
+    /* 사진 둘레가 승률 고리: 위에서부터 파랑이 승, 나머지 빨강이 패 */
+    .record-ring {
+        display: grid;
+        flex: none;
+        padding: 3px;
+        border-radius: 50%;
+        background: conic-gradient(var(--color-accent) var(--win), var(--color-lose) 0);
+    }
+    .record-ring.is-empty {
+        background: var(--color-border);
+    }
+    .record-member-avatar {
+        width: 44px;
+        height: 44px;
+        border: 2px solid var(--color-card);
+        border-radius: 50%;
+        background: var(--color-placeholder-bg);
+        object-fit: cover;
+    }
+    .record-member-name {
+        flex: 1 1 calc(100% - 70px);
+        min-width: 0;
+        font-size: var(--fs-body);
+        font-weight: 700;
+    }
+    .record-member-rate {
+        font-size: var(--fs-hero);
+        line-height: 1.2;
+    }
+    .record-member-text {
+        color: var(--color-text-sub);
+        margin-left: auto;
+        font-size: var(--fs-meta);
+        white-space: nowrap;
+    }
+    /* 펼친 이전 멤버를 버튼과 띄운다(버튼 위 간격과 같게) */
+    .indiv-summary-former {
+        padding-top: var(--space-6);
+    }
+    /* 글자와 이미지가 섞여 있어 하나의 flex 줄로 묶고 간격을 gap 하나로 맞춘다. */
+    .modal-title-vs {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-label-gap);
+        vertical-align: middle;
+    }
+
+    @media (max-width: 1099.98px) {
+        .record-tiles {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 767.98px) {
+        .record-hero {
+            padding: var(--space-7);
+        }
+        .record-hero-logo,
+        .record-hero-avatar {
+            width: 64px;
+            height: 64px;
+        }
+        .record-hero-score {
+            flex: 0 0 100%;
+        }
+        .record-leader {
+            height: 170px;
+        }
+        .record-leader-body {
+            padding: var(--space-4);
+            font-size: var(--fs-micro);
+        }
+        .record-match {
+            gap: var(--space-4);
+            padding: var(--space-3) var(--space-4);
+        }
+        .record-tile {
+            padding: var(--space-5);
+        }
+        .record-member {
+            padding: var(--space-5);
+        }
+        .record-sets {
+            padding: var(--space-5);
+        }
+        .record-set {
+            grid-template-columns: 52px minmax(0, 1fr) 16px minmax(0, 1fr) 52px;
+            gap: var(--space-2);
+        }
+        .record-race {
+            padding: var(--space-5);
+        }
+    }
+}

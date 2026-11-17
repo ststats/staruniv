@@ -1,0 +1,78 @@
+@layer components {
+    /* 페이지 넘김: 버튼은 바탕 없이 두고 현재 쪽만 칠한다. */
+    .match-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2) var(--space-6);
+        width: 100%;
+        margin-top: var(--space-5);
+    }
+    .match-pagination-nav,
+    .match-page-nums {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+    }
+    .match-page {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        height: 40px;
+        padding: 0 var(--space-1);
+        border: 0;
+        background: transparent;
+        border-radius: var(--radius-pill);
+        font-size: var(--fs-small);
+        font-weight: 600;
+        line-height: 1;
+        color: var(--color-text-sub);
+    }
+    .match-page:hover:not(:disabled) {
+        background: var(--color-row-hover);
+        color: var(--color-text-main);
+    }
+    .match-page.active {
+        background: var(--color-bg-subtle);
+        color: var(--color-text-main);
+        font-weight: 700;
+    }
+    .match-page.is-edge {
+        padding: 0;
+        font-size: var(--fs-heading);
+    }
+    .match-page.is-gap {
+        min-width: 20px;
+        padding: 0;
+    }
+    .match-page:disabled {
+        opacity: 0.3;
+    }
+    .match-pagination-info {
+        font-size: var(--fs-meta);
+        color: var(--color-text-sub);
+    }
+
+    @media (max-width: 767.98px) {
+        /* 넘김 버튼은 한 줄에 모으고 쪽수 글은 아랫줄 가운데 */
+        .match-pagination {
+            column-gap: 0;
+        }
+        .match-pagination-nav,
+        .match-page-nums {
+            gap: 0;
+        }
+        .match-page {
+            min-width: 30px;
+        }
+        .match-page.is-edge {
+            min-width: 26px;
+        }
+        .match-pagination-info {
+            flex: 0 0 100%;
+            text-align: center;
+        }
+    }
+}

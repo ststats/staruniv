@@ -1,0 +1,12 @@
+--- a/src/attr.rs
++++ b/src/attr.rs
+@@ -133,7 +133,8 @@
+         self.feedback_loop_trials = (56 - 9 * value).max(0) as _;
+         self.max_histogram_entries = ((1 << 17) + (1 << 18) * (10 - value)) as _;
+         self.min_posterization_input = if value >= 8 { 1 } else { 0 };
+-        self.use_dither_map = if value <= 6 { DitherMapMode::Enabled } else { DitherMapMode::None };
++        // gifski (staruniv): keep the dither map at every speed, so moving areas don't shimmer more at speed 7
++        self.use_dither_map = DitherMapMode::Enabled;
+         if self.use_dither_map != DitherMapMode::None && value < 3 {
+             self.use_dither_map = DitherMapMode::Always;
+         }

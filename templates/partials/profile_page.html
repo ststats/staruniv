@@ -1,0 +1,43 @@
+{#- 선수 프로필 화면(core.js openProfilePage). 멤버 현황과 티어표 현황판이 같이 쓰고, 열려 있는 동안 페이지의 나머지를 가린다(CSS). -#}
+<article id="profile-view" class="profile-view d-none" aria-labelledby="mp-name">
+    <button type="button" class="text-action profile-back" data-click="leaveProfilePage"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span id="mp-back">멤버</span></button>
+    <div class="profile-top">
+        <header class="profile-hero" id="mp-hero">
+            <div class="profile-photo" id="mp-photo"></div>
+            <div class="profile-hero-body">
+                <div>
+                    <h1 class="profile-name" id="mp-name" tabindex="-1"></h1>
+                    <div class="profile-sub"><span id="mp-sub"></span><span class="help-pop profile-awards" id="mp-awards"></span></div>
+                </div>
+                <div class="profile-links"><a id="mp-station-link" class="btn-pill btn-white is-soop" hidden>SOOP</a><a id="mp-youtube-link" class="btn-pill btn-white is-youtube" hidden>유튜브</a><a id="mp-analysis-link" class="btn-pill is-quiet" hidden>선수분석</a></div>
+            </div>
+        </header>
+        <section class="clean-card panel">
+            <div class="section-title"><h2 class="section-title-label">기본 정보</h2></div>
+            <dl class="profile-facts" id="mp-info-body"></dl>
+            <p class="profile-period" id="mp-period" hidden></p>
+        </section>
+    </div>
+    <div class="profile-cards">
+        <section class="clean-card panel">
+            <div class="section-title"><h2 class="section-title-label"><span id="mp-month"></span>월 방송</h2><a class="text-action" id="mp-stats-link" href="stats/">순위 보기</a></div>
+            <p class="profile-status" id="mp-activity-status" role="status"></p>
+            <dl class="profile-metrics">
+                {#- 스폰전적은 EloBoard 경기 수집을 멈춰(2026-11-09) 숨긴다. 다시 보이려면 hidden 조건을 뺀다 #}
+                {% for stat_id, stat_label in [('mp-balloons', '별풍선'), ('mp-broadcast-hours', '방송시간'), ('mp-viewers', '누적시청자'), ('mp-viewership', '뷰어십'), ('mp-sponsor-record', '스폰전적')] %}
+                <div{{ ' hidden' if stat_id == 'mp-sponsor-record' else '' }}><dt>{{ stat_label }}</dt><dd id="{{ stat_id }}">-</dd></div>
+                {% endfor %}
+            </dl>
+        </section>
+        <section class="clean-card panel" id="mp-records" hidden>
+            <div class="section-title"><h2 class="section-title-label">소속 전적</h2><a class="text-action" id="mp-records-link">자세히</a></div>
+            <div class="profile-rate"><strong id="mp-rate">-</strong><span id="mp-wl"></span></div>
+            <span class="rate-bar"><span id="mp-rate-bar"></span></span>
+            <div class="rate-list" id="mp-format-rates"></div>
+        </section>
+        <section class="clean-card panel is-wide" id="mp-notices" hidden>
+            <div class="section-title"><h2 class="section-title-label">최근 공지</h2><a class="text-action" id="mp-notices-link">전체 보기</a></div>
+            <div id="mp-notice-list"></div>
+        </section>
+    </div>
+</article>

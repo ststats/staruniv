@@ -1,0 +1,627 @@
+/* =============================================================================
+   13. 도구. 멀티뷰어 부품은 도구 탭과 멀티뷰어 창 설정 패널(standalone/multiview.html)이 같이 쓴다.
+   ============================================================================= */
+@layer pages {
+    /* ----- 외부 도구 카드 ----- */
+    .tool-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+        gap: var(--space-card-gap);
+    }
+    .tool-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: var(--space-6);
+        min-width: 0;
+        padding: var(--space-6) var(--space-7);
+        transition: background-color 0.15s;
+    }
+    .tool-card-icon {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: var(--radius-md);
+        background: #fff;
+    }
+    .tool-card-icon img {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+    }
+    .tool-card-body {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    .tool-card-body > * {
+        display: block;
+    }
+    .tool-card-body > span {
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+    }
+
+    /* ----- 멀티뷰어: 왼쪽에서 멤버를 고르고 오른쪽에서 배치·설정·실행 ----- */
+    .mv-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+        gap: var(--space-block-gap);
+        align-items: start;
+    }
+    .mv-chip-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+        gap: var(--space-4);
+        margin-bottom: var(--space-6);
+    }
+    .mv-chip-row > .content-state {
+        grid-column: 1 / -1;
+    }
+    .mv-chip {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        min-width: 0;
+        min-height: 58px;
+        padding: var(--space-3);
+        border-radius: 16px;
+        background: var(--color-bg-subtle);
+        cursor: pointer;
+        user-select: none;
+    }
+    .mv-chip:hover {
+        background: var(--color-subtle-hover);
+    }
+    .mv-chip.active {
+        background: var(--color-accent);
+        color: var(--color-on-accent);
+    }
+    .mv-chip-avatar {
+        flex: none;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: var(--color-placeholder-bg);
+    }
+    .mv-chip-text {
+        min-width: 0;
+        line-height: 1.3;
+    }
+    .mv-chip-text > * {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .mv-chip-text > span {
+        font-size: var(--fs-badge);
+        font-weight: 600;
+    }
+    .mv-chip:not(.active) .mv-chip-text > span {
+        color: var(--color-accent-text);
+    }
+
+    /* 숲아이디 직접 입력 */
+    .mv-quickadd {
+        display: flex;
+        gap: var(--space-inline-gap);
+        max-width: 360px;
+    }
+    .mv-quickadd input {
+        flex: 1;
+        min-width: 0;
+        height: var(--control-h);
+        padding: 0 var(--space-6);
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: var(--color-bg-subtle);
+        color: var(--color-text-main);
+        font-size: var(--fs-body);
+    }
+    .mv-quickadd input::placeholder {
+        color: var(--color-text-faint);
+    }
+    .mv-quickadd-btn {
+        flex: none;
+        height: var(--control-h);
+        padding: 0 var(--space-7);
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: var(--color-bg-subtle);
+        color: var(--color-text-main);
+        font-size: var(--fs-small);
+        font-weight: 700;
+    }
+    .mv-quickadd-btn:hover {
+        background: var(--color-subtle-hover);
+    }
+
+    /* 고른 방송: 화면 비율(16:9) 칸 */
+    /* 고른 방송 한 명이 한 줄: 사진 · 이름 · 메인 · 위아래 · 빼기 */
+    .mv-order-row {
+        display: grid;
+        gap: var(--space-2);
+    }
+    .mv-order-detail {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-2) var(--space-3);
+        border-radius: var(--radius-md);
+        background: var(--color-bg-subtle);
+    }
+    .mv-order-detail .mv-chip-avatar {
+        width: 32px;
+        height: 32px;
+    }
+    .mv-order-detail strong {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        font-size: var(--fs-list-name);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .mv-order-detail button {
+        flex: none;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: none;
+        color: var(--color-text-sub);
+    }
+    .mv-order-detail button:hover:not(:disabled) {
+        background: var(--color-subtle-hover);
+    }
+    .mv-order-detail button:disabled {
+        opacity: 0.35;
+    }
+    .mv-order-detail .mv-order-main {
+        padding: 0 var(--space-4);
+        font-size: var(--fs-badge);
+        font-weight: 700;
+    }
+    .mv-order-detail .mv-order-main[aria-pressed='true'] {
+        background: var(--color-accent);
+        color: var(--color-on-accent);
+    }
+    .mv-order-actions {
+        display: flex;
+        flex: none;
+    }
+    .mv-order-actions button {
+        display: grid;
+        place-items: center;
+        width: 30px;
+    }
+    .mv-order-actions svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .mv-settings {
+        display: grid;
+        gap: var(--space-3);
+        margin: var(--space-7) 0 0;
+    }
+    .mv-setting {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: var(--control-h);
+        font-weight: 600;
+    }
+    .mv-setting.disabled {
+        opacity: 0.4;
+        pointer-events: none;
+    }
+    .mv-stepper {
+        display: flex;
+        align-items: center;
+    }
+    .mv-stepper-value {
+        min-width: 56px;
+        font-weight: 700;
+        text-align: center;
+    }
+    .mv-toggle-switch {
+        position: relative;
+        width: 52px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: var(--color-bg-subtle);
+        transition: background 0.15s;
+    }
+    .mv-toggle-switch::before {
+        content: '';
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--color-text-sub);
+        transition: transform 0.15s;
+    }
+    .mv-toggle-switch.active {
+        background: var(--color-accent);
+    }
+    .mv-toggle-switch.active::before {
+        background: var(--color-on-accent);
+        transform: translateX(20px);
+    }
+    .mv-run-btn {
+        width: 100%;
+        margin-top: var(--space-6);
+    }
+    .mv-run-btn:disabled {
+        opacity: 0.4;
+    }
+
+    /* ----- 캄몬라이더: 게임 화면 귀퉁이가 잘리지 않게 조금만 둥글린다 ----- */
+    .rider-stage {
+        position: relative;
+        height: min(860px, max(420px, calc(100dvh - var(--nav-h) - var(--space-11))));
+        overflow: hidden;
+        border-radius: var(--radius-sm);
+        background: #15201f; /* 게임 첫 화면 바탕색이라 불러오는 동안도 같은 색 */
+    }
+    .rider-stage iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+    .rider-stage:fullscreen {
+        height: 100%;
+    }
+    .rider-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-inline-gap);
+    }
+
+    /* ----- 움짤변환기: webp-maker.html을 그대로 끼운다. 높이는 page-tools.js가 내용에 맞춰 바꾼다(360px은 불러오기 전 자리) ----- */
+    .webp-frame {
+        display: block;
+        width: 100%;
+        height: 360px;
+        background: transparent;
+    }
+
+    /* ----- 리캡: 기간 카드 + 카드 두 장 + 순위·멤버 두 칸 ----- */
+    .recap-hero {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-8);
+        margin-bottom: var(--space-block-gap);
+        padding: var(--space-9) var(--space-9);
+        border-radius: var(--radius-xl);
+        background: var(--color-card);
+    }
+    .recap-period {
+        font-size: var(--fs-hero);
+        font-weight: 700;
+        line-height: 1.3;
+    }
+    .recap-hero-sub,
+    .recap-hero-stats span,
+    .recap-card-label,
+    .recap-best-share,
+    .recap-sub {
+        color: var(--color-text-sub);
+        font-size: var(--fs-small);
+    }
+    .recap-hero-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3) var(--space-10);
+    }
+    .recap-hero-stats > div {
+        display: grid;
+    }
+    .recap-hero-stats b {
+        font-size: var(--fs-title);
+        line-height: 1.3;
+        white-space: nowrap;
+    }
+
+    .recap-cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-block-gap);
+        margin-bottom: var(--space-section-gap);
+    }
+    .recap-card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+    }
+    .recap-card .rate-bar {
+        height: 8px;
+        margin-top: auto;
+    }
+    /* 사진 옆 두 줄 × 두 칸: 이름 | 시간, 뱃지 | 비율 */
+    .recap-best-body {
+        display: flex;
+        align-items: center;
+        gap: var(--space-7);
+        min-width: 0;
+    }
+    .recap-best-av {
+        flex: none;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        object-fit: cover;
+        font-size: var(--fs-hero);
+    }
+    .recap-best-info {
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--space-2) var(--space-5);
+        min-width: 0;
+    }
+    .recap-best-name,
+    .recap-best-time {
+        font-size: var(--fs-title);
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .recap-best-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .recap-best-time,
+    .recap-best-share {
+        justify-self: end;
+    }
+    .recap-best-share {
+        white-space: nowrap;
+    }
+    .recap-badges {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+    }
+    .recap-share-value {
+        font-size: var(--fs-figure);
+        font-weight: 700;
+        line-height: 1.1;
+    }
+    .recap-share .rate-bar {
+        order: 1;
+    }
+
+    .recap-cols {
+        align-items: start;
+    }
+    /* 이름 옆에 붙는 뱃지라 글자 줄보다 커지지 않게 */
+    .recap-kammon,
+    .recap-race {
+        --badge-h: 20px;
+    }
+    .recap-kammon {
+        --badge-pad: 8px;
+        background: var(--color-accent);
+        color: var(--color-on-accent);
+    }
+    .recap-kammon.is-former {
+        background: var(--color-bg-subtle);
+        color: var(--color-text-sub);
+    }
+    .recap-letter {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--color-placeholder-bg);
+        color: var(--color-text-main);
+        font-weight: 700;
+    }
+    /* 칸 폭을 줄끼리 같이 써서(subgrid) 시간 글자 길이가 달라도 막대 길이가 같다 */
+    .recap-list {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        gap: var(--space-7) var(--space-5);
+        margin: 0;
+        list-style: none;
+    }
+    .recap-row {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        align-items: center;
+    }
+    .recap-rank {
+        text-align: center;
+        color: var(--color-text-sub);
+        font-weight: 700;
+    }
+    .recap-av {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .recap-row-main {
+        display: grid;
+        gap: var(--space-2);
+        min-width: 0;
+    }
+    .recap-row-head {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-width: 0;
+    }
+    .recap-nick {
+        overflow: hidden;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .recap-row .rate-bar {
+        height: 6px;
+    }
+    .recap-row:not(.is-kammon) .rate-bar > span {
+        background: var(--color-bar);
+    }
+    .recap-time {
+        display: grid;
+        font-weight: 700;
+        text-align: right;
+        white-space: nowrap;
+    }
+    .recap-time em {
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+        font-style: normal;
+        font-weight: 400;
+    }
+    .recap-more {
+        margin-top: var(--space-5);
+    }
+    .recap-member-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        gap: var(--space-7) var(--space-3);
+    }
+    /* 이전 멤버: 선으로만 나누고 칸은 위와 같게(줄이 맞게), 사진만 흑백으로 */
+    .recap-members-line {
+        margin: var(--space-8) 0;
+        border: none;
+        border-top: 1px solid var(--color-border);
+    }
+    .recap-member-grid.is-former .recap-member-av {
+        opacity: 0.55;
+        filter: grayscale(1);
+    }
+    .recap-member {
+        min-width: 0;
+        text-align: center;
+    }
+    .recap-member-av {
+        width: 60px;
+        height: 60px;
+        margin-bottom: var(--space-1);
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .recap-member-name {
+        overflow: hidden;
+        font-size: var(--fs-small);
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .recap-member-time {
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+    }
+    .recap-note {
+        margin: var(--space-section-gap) 0 0;
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+        text-align: center;
+    }
+    #recap-result:not(:empty) + #recap-guide {
+        margin-top: var(--space-section-gap);
+    }
+    .recap-steps {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        margin: 0;
+        padding-left: 44px;
+    }
+    .recap-steps li {
+        padding-left: var(--space-1);
+        color: var(--color-text-sub);
+        font-size: var(--fs-small);
+    }
+    .recap-steps li > * {
+        display: block;
+    }
+    .recap-steps b {
+        color: var(--color-text-main);
+        font-size: var(--fs-body);
+    }
+    .recap-steps a {
+        color: var(--color-accent-text);
+    }
+    .recap-steps code {
+        font-size: var(--fs-small);
+    }
+    .recap-steps .recap-code {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        margin-top: var(--space-3);
+    }
+    .recap-code code {
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        padding: var(--space-4) var(--space-5);
+        border-radius: var(--radius-md);
+        background: var(--color-bg-subtle);
+        color: var(--color-text-body);
+        font-size: var(--fs-meta);
+        white-space: nowrap;
+    }
+
+    /* ----- 화면 폭별 ----- */
+    @media (max-width: 1211.98px) {
+        .mv-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+    @media (max-width: 767.98px) {
+        .mv-chip-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .recap-hero {
+            padding: var(--space-7);
+        }
+        .recap-hero-stats {
+            justify-content: space-between;
+            width: 100%;
+        }
+        .recap-hero-stats b {
+            font-size: var(--fs-heading);
+        }
+        .recap-cards {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .recap-best-av {
+            width: 60px;
+            height: 60px;
+        }
+        .recap-best-body {
+            gap: var(--space-5);
+        }
+        .recap-best-name,
+        .recap-best-time {
+            font-size: var(--fs-heading);
+        }
+        /* 폰은 이름·뱃지 자리가 좁아 출석 일수는 뺀다 */
+        .recap-best-days {
+            display: none;
+        }
+        .recap-list {
+            column-gap: var(--space-4);
+        }
+        .recap-steps {
+            padding-left: 36px;
+        }
+    }
+}

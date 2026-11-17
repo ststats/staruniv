@@ -1,0 +1,27 @@
+{
+    "설명": "css-guard.test.js의 예외 목록. 키는 검사가 찾은 위치, 값은 남겨 둔 이유. 고치면 지운다(목록은 줄기만 한다).",
+    "redefine": {
+        "nav-item | display": "관리자 모드: 숨긴 메뉴·서브탭도 관리자에게는 보이게 [hidden]을 이긴다(admin.css, 의도)",
+        "sub-tab | display": "관리자 모드: 숨긴 메뉴·서브탭도 관리자에게는 보이게 [hidden]을 이긴다(admin.css, 의도)",
+        "site-nav | top": "관리자 모드: 편집 바 아래로 메뉴를 내린다(admin.css, 의도)",
+        "content-state | grid-column": "격자 안의 빈 안내는 한 줄을 다 쓴다(현황판 · 멀티뷰어)",
+        "icon | height": "프로필의 뒤로 가기 화살표만 글자 크기에 맞춘다",
+        "icon | width": "프로필의 뒤로 가기 화살표만 글자 크기에 맞춘다",
+        "photo-fill | object-position": "사진 칸 비율마다 얼굴이 보이는 자리가 다르다",
+        "rate-bar | grid-column": "놓이는 줄의 칸 구성에 맞춘 자리",
+        "rate-bar | height": "놓이는 줄에 맞춘 막대 굵기",
+        "rate-bar | margin-top": "놓이는 줄의 칸 구성에 맞춘 자리",
+        "video-play | opacity": "제목에 올렸을 때도 재생 표시를 켠다"
+    },
+    "rawValue": {},
+    "important": {},
+    "spacing": {
+        "admin.css | select.admin-input | padding-right 30px": "선택 상자 오른쪽 화살표 자리",
+        "style/11-stats.css | .synergy-top-body | padding 80px": "사진 위 글자 뒤 어둠이 시작되는 높이",
+        "style/11-stats.css | .synergy-top-body | padding 90px": "사진 위 글자 뒤 어둠이 시작되는 높이",
+        "style/16-modal-help.css | .profile-hero-body | padding 140px": "사진 위 글자 뒤 어둠이 시작되는 높이",
+        "style/13-tools.css | .recap-steps | padding-left 36px": "차례 번호 자리",
+        "style/13-tools.css | .recap-steps | padding-left 44px": "차례 번호 자리",
+        "style/16-modal-help.css | .modal-header | padding 60px": "가운데 제목이 닫기 단추와 겹치지 않는 자리"
+    }
+}

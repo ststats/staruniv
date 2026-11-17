@@ -1,0 +1,161 @@
+/* =============================================================================
+   11. 방송통계
+   ============================================================================= */
+@layer pages {
+    .synergy-summary,
+    .synergy-lists {
+        display: grid;
+        gap: var(--space-block-gap);
+        align-items: start;
+    }
+    .synergy-summary {
+        grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+        align-items: stretch;
+        margin-bottom: var(--space-section-gap);
+    }
+    .synergy-lists {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+    }
+
+    /* 1위: 대표 사진 위에 이름과 값 */
+    .synergy-top {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        min-height: 300px;
+        overflow: hidden;
+        border-radius: var(--radius-xl);
+        background: var(--color-photo-bg);
+        color: #fff;
+    }
+    .synergy-top-photo .photo-fill {
+        object-position: 50% 28%;
+    }
+    /* 등록한 사진이 없으면 작은 프로필 사진을 얼굴 원으로 둔다 */
+    .synergy-top-photo.is-plain {
+        position: absolute;
+        inset: 0 0 96px;
+        display: grid;
+        place-items: center;
+        font-size: var(--fs-figure);
+    }
+    .synergy-top-photo.is-plain img {
+        width: 132px;
+        height: 132px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .synergy-top-body {
+        position: relative;
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        align-items: last baseline;
+        justify-content: space-between;
+        gap: var(--space-2) var(--space-7);
+        min-width: 0;
+        padding: 90px var(--space-9) var(--space-8);
+        background: var(--photo-shade);
+    }
+    .synergy-top-label {
+        font-weight: 700;
+    }
+    .synergy-top-name {
+        font-size: var(--fs-figure);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+    .synergy-top-value {
+        font-size: var(--fs-hero);
+        line-height: 1.4;
+    }
+
+    .synergy-totals {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--space-7);
+        margin: 0;
+        padding: var(--space-9);
+    }
+    .synergy-totals dt {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1);
+        color: var(--color-text-sub);
+        font-size: var(--fs-small);
+        font-weight: 400;
+    }
+    .synergy-totals dd {
+        margin: 0;
+        font-size: var(--fs-title);
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .synergy-list {
+        display: grid;
+        gap: var(--space-7);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .synergy-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-5);
+    }
+    .synergy-rank {
+        flex: none;
+        width: 22px;
+        color: var(--color-text-sub);
+        font-weight: 700;
+    }
+    .synergy-avatar {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: var(--color-placeholder-bg);
+    }
+    .synergy-row-main {
+        flex: 1;
+        min-width: 0;
+    }
+    .synergy-row-text {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-5);
+        margin-bottom: var(--space-1);
+        white-space: nowrap;
+    }
+    .synergy-row-text > b:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .synergy-row .rate-bar {
+        height: 6px;
+    }
+    .synergy-row:not(:first-child) .rate-bar > span {
+        background: var(--color-bar);
+    }
+
+    @media (max-width: 1211.98px) {
+        .synergy-summary {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+    @media (max-width: 767.98px) {
+        .synergy-summary {
+            margin-bottom: var(--space-7);
+        }
+        .synergy-top-body {
+            padding: 80px var(--space-7) var(--space-7);
+        }
+        .synergy-totals {
+            gap: var(--space-5);
+            padding: var(--space-7);
+        }
+    }
+}

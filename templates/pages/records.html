@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block content %}
+<section id="page-records" class="page-section active">
+    <div class="container">
+    <div class="page-head">
+        <h1 class="page-title">전적</h1>
+        {% if admin_mode %}
+        <div class="sub-tabs tab-scroll" role="tablist">
+            <div class="sub-tab active" role="tab" tabindex="0" aria-selected="true" aria-controls="view-record-matches">매치</div>
+        </div>
+        <template id="publicSubtabs">{% include 'partials/public-record-tier-tabs.html' %}</template>
+        {% else %}
+        {% include 'partials/public-record-tier-tabs.html' %}
+        {% endif %}
+    </div>
+    {% if admin_mode %}
+        <div id="view-record-matches">
+            <div class="section-title"><h2 class="section-title-label">매치 관리</h2></div>
+            <div id="adminMatchesRoot"></div>
+        </div>
+    </div>
+    {% else %}
+    {#- 형식 칸(record-tiles)이 숫자이자 필터다. 고른 형식이 그 화면의 모든 목록에 걸린다(page-records.js). #}
+    {#- 1. 팀 뷰 #}
+    <div id="view-team-stat" class="record-stack">
+        <section class="record-hero" id="team-hero"></section>
+        <div class="record-tiles" id="team-tiles" role="tablist" aria-label="형식"></div>
+        <div class="record-columns">
+            <section class="clean-card panel">
+                <div class="section-title"><h2 class="section-title-label">경기 기록</h2></div>
+                <div class="record-list" id="team-recent-list"><div class="content-state">경기를 불러오는 중</div></div>
+                <div id="team-recent-pagination"></div>
+            </section>
+            <section class="clean-card panel">
+                <div class="section-title"><h2 class="section-title-label">상대 전적</h2></div>
+                <div id="team-opp-wrap" aria-live="polite"><div class="content-state">상대 전적을 불러오는 중</div></div>
+            </section>
+        </div>
+    </div>
+
+    {#- 2. 개인 뷰 #}
+    <div id="view-indiv-stat" class="d-none">
+        {#- core.js가 .avatar-selector-scroll을 런타임에 .avatar-bar로 감싼다(avatarBarTools). #}
+        <div class="selection-layout">
+            <div class="avatar-selector-scroll scroll-area">
+                <div class="avatar-selector-list" id="indiv-avatar-list"></div>
+            </div>
+            <div class="selection-content">
+        <div id="indiv-summary-content">
+            <div id="indiv-summary-filters" class="filter-nav tab-scroll record-summary-filters" role="tablist" aria-label="형식"></div>
+            <div id="indiv-leaders"></div>
+            <div id="indiv-summary-grid"></div>
+        </div>
+
+        <div id="statContent" class="record-stack d-none">
+            <section class="record-hero" id="indiv-hero"></section>
+            <div class="record-tiles" id="indiv-tiles" role="tablist" aria-label="형식"></div>
+            <div class="record-columns">
+                <section class="clean-card panel">
+                    <div class="section-title"><h2 class="section-title-label">경기 기록</h2></div>
+                    <div class="record-list" id="indiv-recent-list"></div>
+                    <div id="indiv-pagination"></div>
+                </section>
+                <div class="record-side">
+                    <section class="clean-card panel">
+                        <div class="section-title"><h2 class="section-title-label">종족전</h2></div>
+                        <div class="record-races" id="indiv-races"></div>
+                    </section>
+                    <section class="clean-card panel">
+                        <div class="section-title"><h2 class="section-title-label">맵별 전적</h2></div>
+                        <div id="indiv-map-wrap" aria-live="polite"></div>
+                    </section>
+                </div>
+            </div>
+        </div>
+            </div>{#- /.selection-content #}
+        </div>{#- /.selection-layout #}
+    </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+{% block modals %}
+{% if not admin_mode %}{% include 'partials/match_modals.html' %}{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ asset_url('core.js') }}"></script>
+<script src="{{ asset_url('api.js') }}"></script>
+{% if not admin_mode %}<script src="{{ asset_url('page-records.js') }}"></script>{% endif %}
+{% endblock %}

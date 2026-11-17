@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko" data-nav-pending>
+<head>
+    <meta charset="UTF-8">
+    {#- CSP는 <meta>가 아니라 Vercel 응답 헤더로 보낸다(docs/vercel.json). <meta>면 Chrome이 preload scanner를 끈다. #}
+    {#- 하위 페이지의 상대 경로를 사이트 루트 기준으로 풀어 GitHub Pages(/staruniv/)와 루트 배포 양쪽에서 동작하게 한다. #}
+    {%- if root %}
+    <base href="{{ root }}">
+    {%- endif %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {%- if nav_config_default and not admin_mode %}
+    <meta name="nav-config" content="{{ nav_config_default|e }}">
+    {%- endif %}
+    {%- if site_data_version %}
+    <meta name="site-data-version" content="{{ site_data_version }}">
+    {%- endif %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    {%- if supabase_origin %}
+    <link rel="preconnect" href="{{ supabase_origin }}" crossorigin>
+    {%- endif %}
+    <title>{{ full_title }}</title>
+    <meta name="description" content="{{ description }}">
+    {#- 구글 서치 콘솔 소유 확인(staruniv.vercel.app) #}
+    <meta name="google-site-verification" content="ftyAmCfCDpFqD4d6c7HBph5dvl6D0aL055AzMb_RxIg">
+    {%- if admin_mode %}
+    <meta name="robots" content="noindex, nofollow">
+    {%- endif %}
+    {#- 링크 미리보기(카카오톡/디스코드 등) #}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="스타대학">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:title" content="{{ full_title }}">
+    <meta property="og:description" content="{{ description }}">
+    {%- if canonical_url %}
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    {%- endif %}
+    {%- if og_image_url %}
+    <meta property="og:image" content="{{ og_image_url }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ full_title }}">
+    {%- endif %}
+    <meta name="twitter:card" content="summary_large_image">
+    {#- 메뉴 설정을 읽기 전에는 메뉴와 서브탭 줄을 감춘다(숨긴 메뉴·탭이 잠깐 보이지 않게, 자리는 둔다). #}
+    <style>html[data-nav-pending] #mainMenu,
+           html[data-nav-pending] .sub-tabs { visibility: hidden; }
+    {#- 주소나 저장된 기본 탭이 HTML 기본 탭과 다르면(actions.js 판단) 맞는 탭이 켜질 때까지 가린다. 스크립트가 안 돌아도 2초 뒤 보인다. #}
+           html[data-view-pending] .sub-tabs,
+           html[data-view-pending] [id^="view-"] { visibility: hidden; animation: view-pending-reveal 0s 2s forwards; }
+           @keyframes view-pending-reveal { to { visibility: visible; } }</style>
+    {#- 공개 페이지는 api.js로 공개 읽기 함수(api_*)만 부르고, 관리자 화면만 supabase-js를 받는다.
+        SRI 해시: openssl dgst -sha384 -binary supabase.js | openssl base64 -A (npm 패키지의 dist/umd/supabase.js) #}
+    {%- if admin_mode %}
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"
+            integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
+    {%- endif %}
+    <script src="supabase-config.js"></script>
+    {#- 큰 스크립트를 기다리지 않고 첫 데이터를 먼저 부른다. 글꼴·스타일보다 위에 둬야 늦지 않는다. #}
+    {%- set early_rpc = {
+        'home': 'api_site_members api_live api_member_profiles',
+        'members': 'api_site_members api_live api_member_profiles',
+        'records': 'api_site_members',
+        'schedule': 'api_site_members api_schedule api_holidays',
+        'stats': 'api_site_members api_stats_dates',
+        'tier': 'api_tier_members? api_live?',
+        'tools': 'api_site_members api_live_ids',
+    } %}
+    <script src="{{ asset_url('api-early.js') }}"{% if not admin_mode %} data-rpc="api_site_nav {{ early_rpc.get(page_id, '') }}"{% endif %}></script>
+    {%- block head_scripts %}{% endblock %}
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    {#- 모바일 주소창 색. 다크 모드에서는 core.js applyTheme이 바꾼다. #}
+    <meta name="theme-color" content="#ffffff">
+    {#- 한글은 쓰는 글자 묶음만 받는다(unicode-range). #}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+    {% for stylesheet in page_styles(page_id) %}
+    <link rel="stylesheet" href="{{ asset_url(stylesheet) }}">
+    {% endfor %}
+    {#- 첫 화면 전에 탭을 판단해야 해서 <head>에 둔다. #}
+    <script src="{{ asset_url('actions.js') }}"></script>
+{% if admin_mode %}<link rel="stylesheet" href="{{ asset_url('admin.css') }}">{% endif %}
+</head>
+<body{% if admin_mode %} class="admin-mode" data-admin-page="{{ page_id }}"{% endif %}{% if photo_focus %} data-photo-focus="{{ photo_focus | e }}"{% endif %}{% if small_photos %} data-small-photos="{{ small_photos | e }}"{% endif %}{% if still_avatars %} data-still-avatars="{{ still_avatars | e }}"{% endif %}>
+
+{#- [구조] build_html.py가 templates/pages/*.html을 이 레이아웃에 끼워 메뉴마다 실제 페이지를 만든다.
+    href="./"는 <base href="../">가 걸린 하위 페이지에서도 사이트 루트다. -#}
+
+<header class="site-nav">
+    <div class="site-nav-bar">
+        <a class="logo" href="{{ 'admin.html' if admin_mode else './' }}" aria-label="스타대학 CALMMON STARZ 홈"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5 2.5 9.6 12 14.2l9.5-4.6z"/><path d="M6.6 13v3.4c1.5 1.4 3.3 2.1 5.4 2.1s3.9-.7 5.4-2.1V13L12 15.7z"/><path d="M20.1 10.8v4.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="logo-text"><span>스타<b>대학</b></span><small>CALMMON STARZ</small></span></a>
+        {#- 고른 테마는 localStorage에 남고, 첫 방문은 OS 설정을 따른다. 이름표는 core.js applyTheme이 바꾼다. #}
+        <button type="button" class="nav-round-btn" id="themeToggle" aria-label="밝은 모드와 어두운 모드 바꾸기" data-click="toggleTheme">
+            <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+            <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></svg>
+        </button>
+        {#- 폰에서는 메뉴를 서랍으로 넣고 이 단추로 열고 닫는다(core.js toggleMainMenu). #}
+        <button type="button" class="nav-round-btn nav-drawer-btn" id="navDrawerBtn" aria-label="메뉴 열기"
+                aria-expanded="false" aria-controls="mainMenu" data-click="toggleMainMenu">
+            <svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg class="icon icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </div>
+    <nav class="nav-menu" id="mainMenu" aria-label="주 메뉴">
+        {%- for nav in nav_items %}
+        {#- 숨긴 메뉴는 core.js가 설정을 읽어 hidden을 붙인다. #}
+        <a class="nav-item{% if nav.id == page_id %} active{% endif %}" href="{{ nav.href }}" data-page="{{ nav.id }}"{% if nav.id == page_id %} aria-current="page"{% endif %}><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ nav.icon }}"/></svg>{{ nav.label }}</a>
+        {%- endfor %}
+    </nav>
+    <div class="page-jump" role="group" aria-label="페이지 이동">
+        <button type="button" aria-label="맨 위로" data-click="scrollPageTo" data-args='["top"]'><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button type="button" aria-label="맨 아래로" data-click="scrollPageTo" data-args='["bottom"]'><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+</header>
+
+{% if admin_mode %}{% include 'partials/admin-auth.html' %}{% endif %}
+<main{% if admin_mode %} id="adminView" class="admin-hidden"{% endif %}>
+{% block content %}{% endblock %}
+{% if admin_mode %}{% include 'partials/admin-editor.html' %}{% endif %}
+</main>
+
+{% block modals %}{% endblock %}
+
+{% block scripts %}{% endblock %}
+{% if admin_mode %}
+<script src="{{ asset_url('admin-core.js') }}"></script>
+<script src="{{ asset_url('admin-api.js') }}"></script>
+<script src="{{ asset_url('admin-combo.js') }}"></script>
+<script src="{{ asset_url('admin-site.js') }}"></script>
+{% if page_id == 'schedule' %}
+<script src="{{ asset_url('admin-schedule.js') }}"></script>
+<script src="{{ asset_url('admin-history.js') }}"></script>
+{% elif page_id == 'members' %}
+<script src="{{ asset_url('mp4-muxer.js') }}" defer></script>
+<script src="{{ asset_url('admin-members.js') }}"></script>
+{% elif page_id == 'records' %}
+<script src="{{ asset_url('admin-records.js') }}"></script>
+{% elif page_id == 'tier' %}
+<script src="{{ asset_url('admin-teams.js') }}"></script>
+<script src="{{ asset_url('admin-tier-update.js') }}"></script>
+<script src="{{ asset_url('admin-tier.js') }}"></script>
+{% elif page_id == 'video' %}
+<script src="{{ asset_url('admin-video.js') }}"></script>
+{% elif page_id == 'tools' %}
+<script src="{{ asset_url('admin-tools.js') }}"></script>
+{% endif %}
+{% endif %}
+</body>
+</html>

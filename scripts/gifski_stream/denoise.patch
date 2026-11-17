@@ -1,0 +1,23 @@
+diff --git a/src/denoise.rs b/src/denoise.rs
+index b2b8a16..d7da947 100644
+--- a/src/denoise.rs
++++ b/src/denoise.rs
+@@ -206,15 +206,9 @@ impl Acc {
+                 let max = if self.stayed_for > 1 { 0 } else {
+                     [0, 40, 80, 100, 110][self.can_stay_for.min(4) as usize]
+                 };
+-                // min == 0 may wipe pixels totally clear, so give them at least a second chance,
+-                // if quality setting allows
+-                #[allow(overlapping_range_endpoints)]
+-                let min = match threshold {
+-                    0..=300 if self.stayed_for <= 3 => 1, // q >= 75
+-                    300..=500 if self.stayed_for <= 2 => 1,
+-                    400..=900 if self.stayed_for <= 1 => 1, // q >= 50
+-                    _ => 0,
+-                };
++                // No "second chance" redraws of a pixel that stayed: they re-quantize static areas, which then
++                // visibly shift over the first frames and again when the loop restarts
++                let min = 0;
+                 return (self.bg_set, pixel_importance(diff_with_bg, threshold, min, max));
+             }
+ 

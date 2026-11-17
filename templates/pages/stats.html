@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+{#- 방송통계: ststat 방송 기록에서 우리 멤버만 뽑아 이번 달 활동 순위를 보인다. #}
+<section id="page-stats" class="page-section active">
+    <div class="container">
+    <div class="page-head">
+        <h1 class="page-title">방송통계</h1>
+        {#- 지표 탭 id(tab-stats-<view>)로 어드민에서 숨기기·기본 탭을 정한다(site_config nav의 subtabs.stats). #}
+        {%- set stats_tabs = [('balloons', 'balloons', '별풍선'), ('broadcast_seconds', 'hours', '방송시간'),
+                              ('cumulative_viewers', 'viewers', '누적시청자'), ('viewership_seconds', 'viewership', '뷰어십'),
+                              ('sponsor', 'sponsor', '스폰판수'), ('sponsor_rate', 'winrate', '스폰승률')] %}
+        <div class="page-head-tools">
+        {#- 방송통계가 있는 달(synergy_daily_dates). 지난 달은 마지막 날짜의 누적이 그달 최종 기록이다. #}
+        <select class="select-pill" id="synergy-month" aria-label="월 선택" data-change="setSynergyMonth" data-args='[{"$":"value"}]' hidden></select>
+        <div class="sub-tabs tab-scroll" id="synergy-metric-filter" role="tablist">
+            {%- for key, view, label in stats_tabs %}
+            {%- set is_first = loop.first %}
+            <div class="sub-tab{{ ' active' if is_first else '' }}" id="tab-stats-{{ view }}" data-metric="{{ key }}" role="tab" tabindex="0" aria-selected="{{ 'true' if is_first else 'false' }}" data-click="setSynergyMetric" data-args='["{{ key }}"]'>{{ label }}</div>
+            {%- endfor %}
+        </div>
+        </div>
+    </div>
+    {#- 1위(남녀 합산)와 크루 전체 합계. 사진은 어드민 '대표 사진'(1280×720 MP4), 없으면 SOOP 프로필 사진. page-stats.js가 채운다 #}
+    <div class="synergy-summary">
+        <div class="synergy-top">
+            <div class="synergy-top-photo" id="synergy-top-photo"></div>
+            <div class="synergy-top-body">
+                <div>
+                    <div class="synergy-top-label" id="synergy-sum-label"></div>
+                    <h2 class="synergy-top-name" id="synergy-sum-top">-</h2>
+                </div>
+                <strong class="synergy-top-value" id="synergy-sum-top-value"></strong>
+            </div>
+        </div>
+        <dl class="clean-card synergy-totals">
+            {%- for tile_id, tile_label in [('total', '합계'), ('avg', '한 사람 평균'), ('count', '집계 인원')] %}
+            <div><dt><span id="synergy-sum-{{ tile_id }}-label">{{ tile_label }}</span>{% if tile_id == 'avg' %}<span id="synergy-summary-help"></span>{% endif %}</dt><dd id="synergy-sum-{{ tile_id }}">-</dd></div>
+            {%- endfor %}
+        </dl>
+    </div>
+    <div class="synergy-lists">
+        {%- for gender_key, gender_label in [('female', '여자 멤버'), ('male', '남자 멤버')] %}
+        <section class="clean-card panel">
+            <div class="section-title"><h2 class="section-title-label">{{ gender_label }}</h2></div>
+            <ol class="synergy-list" id="synergy-list-{{ gender_key }}"><li class="content-state">불러오는 중</li></ol>
+        </section>
+        {%- endfor %}
+    </div>
+    <p class="page-source" id="synergy-updated"></p>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ asset_url('core.js') }}"></script>
+<script src="{{ asset_url('api.js') }}"></script>
+<script src="{{ asset_url('page-stats.js') }}"></script>
+{% endblock %}

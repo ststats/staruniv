@@ -1,0 +1,259 @@
+/* =============================================================================
+   6. 홈
+   ============================================================================= */
+@layer pages {
+    .home-body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-section-gap);
+    }
+
+    /* 위 칸의 높이가 정해질 때까지 그 아래를 감춘다(page-home.js showHomeRest) */
+    .home-body.is-today-pending > .home-today ~ *,
+    .home-body.is-pending > .home-live ~ * {
+        visibility: hidden;
+    }
+
+    /* ----- 맨 위 띠: 비스듬한 칸이 옆으로 흐른다 ----- */
+    .home-band {
+        --band-h: 320px;
+        position: relative;
+        display: block;
+        height: var(--band-h);
+        overflow: hidden;
+        border-radius: var(--radius-xl);
+        background: var(--color-photo-bg);
+        color: #fff;
+    }
+    .home-band-track {
+        display: flex;
+        width: max-content;
+        height: 100%;
+        animation: home-band-flow 80s linear infinite;
+    }
+    .home-band-tile {
+        position: relative;
+        flex: none;
+        width: var(--band-h);
+        margin-right: calc(var(--band-h) * -0.14);
+        clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%);
+        background: var(--color-placeholder-bg);
+    }
+    .home-band-tile .photo-fill {
+        object-position: 50% 25%;
+    }
+    @keyframes home-band-flow {
+        to {
+            transform: translateX(-50%);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .home-band-track {
+            animation: none;
+        }
+    }
+    .home-band-body {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-7);
+        padding: var(--space-9);
+        background: var(--photo-shade);
+        font-size: var(--fs-small);
+        font-weight: 600;
+    }
+    .home-band-title {
+        display: block;
+        font-size: var(--fs-page);
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    /* ----- 방송 중: 카드는 04-components의 .screen-card ----- */
+    .home-live-info {
+        position: absolute;
+        right: var(--space-3);
+        bottom: var(--space-3);
+        padding: 2px var(--space-3);
+        border-radius: var(--radius-pill);
+        background: rgba(6, 10, 18, 0.7);
+        color: #fff;
+        font-size: var(--fs-micro);
+        font-weight: 600;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+    .home-live-info:empty {
+        display: none;
+    }
+    .home-live-info svg {
+        width: 9px;
+        height: 9px;
+        margin-right: 3px;
+        vertical-align: -0.5px;
+    }
+
+    /* 방송 중·오늘 일정이 비었을 때 한 줄 */
+    .home-none {
+        grid-column: 1 / -1;
+        margin: 0;
+        padding: var(--space-9);
+        border-radius: var(--radius-lg);
+        background: var(--color-card);
+        color: var(--color-text-sub);
+        text-align: center;
+    }
+
+    /* ----- 오늘 일정 ----- */
+    .home-today-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: var(--space-6);
+    }
+    .home-today-card {
+        display: flex;
+        align-items: center;
+        gap: var(--space-7);
+        min-width: 0;
+        padding: var(--space-7);
+        border-radius: var(--radius-lg);
+        background: var(--color-card);
+    }
+    .home-today-time {
+        flex: none;
+        color: var(--color-accent-text);
+        font-size: var(--fs-section);
+        font-weight: 700;
+    }
+    .home-today-text {
+        display: grid;
+        min-width: 0;
+        line-height: 1.45;
+    }
+    .home-today-text > span {
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+    }
+
+    /* ----- 최신 영상 · 최근 공지 ----- */
+    .home-columns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-block-gap);
+    }
+    .home-videos {
+        flex: 1.25 1 340px;
+    }
+    .home-video-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-8) var(--space-6);
+    }
+    .home-video-grid .content-state {
+        grid-column: 1 / -1;
+    }
+    .home-notices {
+        flex: 1 1 340px;
+    }
+    .home-notices .notice-snippet {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    /* ----- 최근 전적: 왼쪽에 승률, 오른쪽에 열 경기(다섯씩 두 줄, 좁으면 둘씩). 좁으면 위아래로 ----- */
+    .home-record {
+        display: flex;
+        align-items: center;
+        gap: var(--space-9);
+    }
+    .home-record-total {
+        --bar-h: 8px;
+        display: grid;
+        flex: 0 0 180px;
+        grid-template-columns: auto 1fr;
+        align-items: baseline;
+        gap: var(--space-3) var(--space-5);
+    }
+    .home-record-total > b {
+        font-size: var(--fs-figure);
+        line-height: 1.1;
+    }
+    .home-record-total > .record-bar {
+        grid-column: 1 / -1;
+    }
+    .home-record-matches {
+        display: grid;
+        flex: 1;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: var(--space-2);
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .home-record-match {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        min-width: 0;
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--radius-md);
+        background: var(--color-bg-subtle);
+    }
+    .home-record-text {
+        display: grid;
+        min-width: 0;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+    .home-record-text > b {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .home-record-text > span {
+        color: var(--color-text-sub);
+        font-size: var(--fs-meta);
+    }
+    .home-record-score.is-win {
+        color: var(--color-accent-text);
+    }
+    .home-record-score.is-lose {
+        color: var(--color-lose-text);
+    }
+
+    @media (max-width: 767.98px) {
+        .home-band {
+            --band-h: 210px;
+        }
+        .home-band-body {
+            padding: var(--space-7);
+        }
+        .home-live-info {
+            right: var(--space-2);
+            bottom: var(--space-2);
+        }
+        .home-videos,
+        .home-notices {
+            flex-basis: 100%;
+        }
+    }
+    @media (max-width: 1319.98px) {
+        .home-record {
+            flex-direction: column;
+            align-items: stretch;
+            gap: var(--space-7);
+        }
+        .home-record-total {
+            flex: none;
+        }
+    }
+    @media (max-width: 1023.98px) {
+        .home-record-matches {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+}

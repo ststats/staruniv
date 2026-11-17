@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>페이지를 찾을 수 없습니다 | 스타대학</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<!-- GitHub Pages가 없는 주소에 내주는 페이지. 어느 경로에서 보일지 몰라 사이트 CSS를 불러오지 않는다. -->
+<style>
+    :root {
+        --color-bg: #f2f5fa; --color-bg-subtle: #e7edf6; --color-subtle-hover: #d8e1ee; --color-text-main: #10192b; --color-text-sub: #556176;
+        --color-accent-text: #0b55e0; --color-button: #10192b; --color-on-button: #ffffff;
+    }
+    html[data-theme="dark"] {
+        color-scheme: dark;
+        --color-bg: #0f131b; --color-bg-subtle: #263041; --color-subtle-hover: #313d51; --color-text-main: #eff3f9; --color-text-sub: #a3afc1;
+        --color-accent-text: #7aaeff; --color-button: #ffffff; --color-on-button: #111827;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 24px;
+        background: var(--color-bg); color: var(--color-text-main);
+        font-family: "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .logo { align-self: flex-start; font-size: 21px; font-weight: 700; }
+    .logo b { color: var(--color-accent-text); }
+    main { width: 100%; max-width: 640px; margin: auto; padding: 32px 0 64px; }
+    .code { margin: 0; color: var(--color-accent-text); font-size: 18px; font-weight: 700; }
+    h1 { margin: 6px 0 12px; font-size: clamp(24px, 4.4vw, 32px); font-weight: 700; line-height: 1.3; word-break: keep-all; }
+    .desc { margin: 0; font-size: 15px; line-height: 1.6; color: var(--color-text-sub); word-break: keep-all; }
+    .menu { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+    .menu a {
+        display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 99px;
+        background: var(--color-bg-subtle); font-size: 14px; font-weight: 600;
+    }
+    .menu a:hover { background: var(--color-subtle-hover); }
+    .menu .home, .menu .home:hover { background: var(--color-button); color: var(--color-on-button); }
+</style>
+<script>
+    // 사이트와 같은 저장값(staruniv-theme), 없으면 기기 설정
+    try {
+        var t = localStorage.getItem('staruniv-theme') ||
+            (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+    } catch (e) {}
+</script>
+</head>
+<body>
+<a class="logo" data-root href="/">스타<b>대학</b></a>
+<main>
+    <p class="code">404</p>
+    <h1>페이지를 찾을 수 없습니다</h1>
+    <p class="desc">주소가 바뀌었거나 없는 페이지입니다<br>잠시 뒤에 다시 열거나 아래 메뉴로 이동해 주세요</p>
+    <nav class="menu">
+        <a class="home" data-root href="/">홈으로</a>
+        <a data-root="schedule/" href="/schedule/">일정</a>
+        <a data-root="members/" href="/members/">멤버</a>
+        <a data-root="records/" href="/records/">전적</a>
+        <a data-root="tier/" href="/tier/">티어표</a>
+        <a data-root="video/" href="/video/">영상</a>
+        <a data-root="stats/" href="/stats/">방송통계</a>
+        <a data-root="tools/" href="/tools/">도구</a>
+    </nav>
+</main>
+<script>
+    // GitHub Pages 프로젝트 페이지는 첫 경로 조각(저장소 이름)까지가 사이트 루트이고, 그 외는 "/"가 루트다.
+    (function () {
+        var segs = location.pathname.split('/').filter(Boolean);
+        var root = /\.github\.io$/.test(location.hostname) && segs.length > 0 ? '/' + segs[0] + '/' : '/';
+        document.querySelectorAll('[data-root]').forEach(function (a) { a.href = root + a.getAttribute('data-root'); });
+    })();
+</script>
+</body>
+</html>
